@@ -516,7 +516,7 @@
       state.receipt = {corridorId: corridor.id, payload, json, byteLength, proofHash, feeBps, feeAmount, sequence: nextSequence};
       document.getElementById("receipt-content").innerHTML = `
         <div class="receipt-metrics">
-          <div class="metric"><div class="metric-label">Memo size</div><div class="metric-value mono">&lt;1,024B · ${byteLength} B</div></div>
+          <div class="metric"><div class="metric-label">Memo size</div><div class="metric-value mono">&le;1,024B · ${byteLength} B</div></div>
           <div class="metric"><div class="metric-label">Fee</div><div class="metric-value">${feeBps === 0 ? "0.00% (0 bps)" : "0.33% (33 bps)"} · $${feeAmount}</div></div>
           <div class="metric" style="grid-column:1/-1"><div class="metric-label">SHA-256 proof</div><div class="metric-value mono hash">${proofHash}</div></div>
         </div><pre id="receipt-json"></pre>`;
