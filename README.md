@@ -24,6 +24,14 @@ The root `LOGOIAW.jpg` is used in the header, brand card, and browser favicon. I
 
 Open `index.html` in a modern browser. Web Crypto SHA-256 is used when available; the built-in JavaScript fallback works without it. No build step, external script, or runtime dependency is required.
 
+## Guided simulation modules
+
+The page includes step-by-step sections for the calculator, presets and a 15-corridor math batch, local creator-profile JSON import/export, a reorderable custom rail, simulation-only compliance flags, an ITL™ certificate and MPT metadata preview, and a searchable in-memory marketplace. Results are illustrative and are neither submitted to a ledger nor uploaded to GitHub.
+
+The AI Agent Assistant is a deterministic offline guide, not a connected language model. It has no API key or external service. Contextual actions and prompt suggestions explain the fee rules, byte/PII checks, profile JSON workflow, path ordering, jurisdiction tags, certificates, and marketplace steps.
+
+Profiles use `profiles/<slug>.json`; see [`profiles/README.md`](profiles/README.md) and [`profiles/demo-creator.json`](profiles/demo-creator.json). The static application only imports/exports local files. To publish changes, review the JSON and create a GitHub pull request or issue manually; never place GitHub write tokens or wallet secrets in public files.
+
 ## Deployment checklist
 
 ### GitHub Pages

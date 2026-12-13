@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1F3A">
-  <meta name="description" content="A non-custodial, simulation-only fee and payload calculator from Innovative App World LLC.">
-  <title>InnovativeApp.world | Simulation Calculator</title>
+  <meta name="description" content="A non-custodial simulation platform for fees, profiles, custom rails, compliance, ITL certificates, MPT previews, and a local marketplace.">
+  <title>InnovativeApp.world | Simulation Platform</title>
   <link rel="icon" type="image/jpeg" href="./LOGOIAW.jpg">
   <style>
     :root {
@@ -108,13 +108,56 @@
     .payload-status.error { color: var(--red); }
     .message { min-height: 20px; margin-top: 10px; color: var(--red); font-size: 12px; line-height: 1.5; }
     .guardrail { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--slate); background: var(--paper); font-size: 11px; line-height: 1.6; }
+    .module-stack { display: grid; gap: 16px; margin-top: 18px; }
+    .module-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .stepbar { margin: 12px 0 16px; padding: 11px 13px; border-left: 4px solid var(--ocean); border-radius: 8px; background: #EFF6FF; color: var(--navy-light); }
+    .stepbar strong { display: block; margin-bottom: 5px; font-size: 11px; }
+    .stepbar ol { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; padding-left: 20px; font-size: 11px; line-height: 1.55; }
+    .agent-action { padding: 7px 10px; border: 1px solid var(--ocean); border-radius: 7px; color: var(--navy); background: var(--white); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .agent-action:hover, .agent-prompt:hover { background: #ECFEFF; }
+    .agent-box { margin-top: 12px; padding: 11px; border: 1px solid #BAE6FD; border-radius: 9px; background: #F0FDFF; }
+    .agent-box p { margin: 5px 0 0; color: var(--slate); font-size: 11px; line-height: 1.6; }
+    .agent-prompts, .preset-row, .inline-actions, .market-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .agent-prompt, .secondary-button { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--slate); background: var(--white); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .assistant { margin: 16px 0; padding: 16px; border: 1px solid var(--ocean); border-radius: 13px; background: linear-gradient(135deg, #FFFFFF, #F0FDFF); }
+    .assistant-grid { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 10px; align-items: end; }
+    .assistant textarea { min-height: 64px; }
+    .assistant-answer { min-height: 45px; margin-top: 11px; padding: 10px; border-radius: 8px; color: var(--slate); background: var(--white); font-size: 12px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field select, .field input, .field textarea { margin-top: 2px; }
+    .field input[type="checkbox"] { display: inline-block; width: auto; margin-right: 7px; accent-color: var(--ocean); }
+    .checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-top: 10px; }
+    .checkbox-item { padding: 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--slate); background: var(--paper); font-size: 11px; line-height: 1.45; }
+    .checkbox-item input { vertical-align: middle; }
+    .path-list, .market-list { display: grid; gap: 8px; margin-top: 12px; }
+    .path-item, .market-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+    .path-item { cursor: grab; }
+    .path-item.locked { border-color: var(--ocean); background: #EFF6FF; cursor: not-allowed; }
+    .path-item.dragging { opacity: .5; }
+    .path-label { color: var(--navy); font-size: 12px; font-weight: 800; }
+    .path-tools { display: flex; gap: 5px; }
+    .small-button { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--slate); background: var(--white); font-size: 10px; cursor: pointer; }
+    .output { min-height: 48px; margin-top: 11px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--slate); background: var(--paper); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+    .output pre, pre.output { max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 var(--mono); }
+    .success { color: var(--green); font-weight: 800; }
+    .error-text { color: var(--red); font-weight: 800; }
+    .fee-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+    .fee-summary > div { padding: 9px; border-radius: 8px; background: var(--paper); }
+    .fee-summary small { display: block; color: var(--muted); font-size: 10px; }
+    .fee-summary strong { display: block; margin-top: 4px; color: var(--navy); font-size: 14px; }
+    .hidden { display: none !important; }
+    .status-line { min-height: 18px; margin-top: 8px; color: var(--muted); font-size: 11px; }
     .live-controls[hidden] { display: none; }
+    .footer-brand { display: flex; align-items: center; gap: 12px; }
+    .footer-brand .logo { width: 96px; height: 52px; flex: 0 0 auto; }
+    .footer-brand .logo-fallback { width: 96px; height: 52px; font-size: 15px; }
     footer { display: flex; justify-content: space-between; gap: 20px; padding-block: 18px 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.6; }
     footer strong { color: var(--navy); }
     @media (max-width: 740px) {
       .topbar-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 12px; }
       .owner { align-self: flex-start; }
       .layout { grid-template-columns: 1fr; }
+      .assistant-grid, .form-grid { grid-template-columns: 1fr; }
       .brand-card { align-items: flex-start; flex-direction: column; }
       .brand-card img, .brand-card .logo-fallback { width: min(100%, 340px); }
       footer { flex-direction: column; }
@@ -149,8 +192,8 @@
   <main>
     <section class="intro" aria-labelledby="page-title">
       <div class="eyebrow">Illustrative Reference Blueprints</div>
-      <h1 id="page-title">Fee &amp; Payload Calculator</h1>
-      <p>Explore deterministic fee, net amount, payload-size, and SHA-256 calculations locally in your browser. This page does not connect to a wallet or send a transaction.</p>
+      <h1 id="page-title">Innovative App World Simulation Platform</h1>
+      <p>Explore deterministic fee and payload math, creator profiles, custom rails, compliance flags, ITL™ certificates, MPT previews, and a searchable local marketplace. This page does not connect to a wallet or send a transaction.</p>
     </section>
 
     <section class="brand-card" aria-label="Brand and attribution">
@@ -168,6 +211,8 @@
       <section class="panel" aria-labelledby="inputs-title">
         <h2 id="inputs-title">Simulation inputs</h2>
         <p class="panel-intro">Changes recalculate locally as you type. Fee policy is applied automatically from the selected settlement mode.</p>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Enter an amount and select RLUSD or Standard Non-RLUSD.</li><li>Review the destination and synthetic payload.</li><li>Read the live fee, net, byte count, and hash.</li></ol></div>
+        <button class="agent-action" type="button" data-ask-agent="calculator">Ask AI Agent about calculator inputs</button>
 
         <div class="field">
           <label for="amount">Amount (USD equivalent)</label>
@@ -205,6 +250,7 @@
       <section class="panel" aria-labelledby="results-title">
         <h2 id="results-title">Live calculation</h2>
         <p class="panel-intro">Results reflect the current inputs. SHA-256 is computed from the exact payload text.</p>
+        <button class="agent-action" type="button" data-ask-agent="calculator">Ask AI Agent to explain these results</button>
         <div class="result-grid" aria-live="polite">
           <div class="result-card">
             <div class="result-label">Gross Amount</div>
@@ -270,10 +316,123 @@
         <div class="payload-status" id="payload-status" role="status" aria-live="polite">Calculating current payload…</div>
       </section>
     </div>
+
+    <section class="assistant" id="assistant" aria-labelledby="assistant-title">
+      <div class="module-heading">
+        <div><h2 id="assistant-title">AI Agent Assistant</h2><p class="panel-intro">Offline, deterministic guidance only; this is not an external LLM and requires no API key.</p></div>
+        <button class="secondary-button" id="assistant-toggle" type="button" aria-expanded="true" aria-controls="assistant-drawer">Hide assistant</button>
+      </div>
+      <div id="assistant-drawer">
+        <div class="assistant-grid">
+          <div class="field"><label for="assistant-module">Guide</label>
+            <select id="assistant-module">
+              <option value="calculator">Setup &amp; Math Guide Agent</option>
+              <option value="profile">Profile &amp; GitHub Storage Agent</option>
+              <option value="rail">Custom Rail &amp; Compliance Agent</option>
+              <option value="itl">ITL Certificate, MPT &amp; Marketplace Agent</option>
+            </select>
+          </div>
+          <div class="field"><label for="assistant-prompt">Ask a question</label><textarea id="assistant-prompt">How do I use this module?</textarea></div>
+        </div>
+        <div class="inline-actions"><button class="button" id="assistant-ask" type="button">Ask AI Agent</button><button class="secondary-button" id="assistant-copy" type="button">Copy prompt</button></div>
+        <div class="agent-prompts" id="assistant-suggestions"></div>
+        <div class="assistant-answer" id="assistant-answer" role="status" aria-live="polite">Choose a guide or a suggestion to get deterministic local guidance.</div>
+      </div>
+    </section>
+
+    <div class="module-stack">
+      <section class="panel" id="presets-module" aria-labelledby="presets-title">
+        <div class="module-heading"><div><h2 id="presets-title">Presets</h2><p class="panel-intro">Apply a sample to the calculator or run a local 15-corridor batch.</p></div><button class="agent-action" type="button" data-ask-agent="calculator">Ask AI Agent about presets</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Choose a preset that matches the flow to preview.</li><li>Use Run 15 Corridors to compare the same inputs across the illustrative routes.</li><li>Review totals locally; no settlement is sent.</li></ol></div>
+        <div class="preset-row">
+          <button class="secondary-button" type="button" data-preset="rlusd">RLUSD zero-fee flow</button>
+          <button class="secondary-button" type="button" data-preset="standard">Standard 0.33% flow</button>
+          <button class="secondary-button" type="button" id="batch-run">Run 15-corridor batch</button>
+          <button class="secondary-button" type="button" id="payload-check-preset">Payload / SHA-256 check</button>
+          <button class="secondary-button" type="button" id="creator-preset">Custom creator-fee rail</button>
+        </div>
+        <div id="batch-results" class="output" aria-live="polite">Batch results will appear here.</div>
+        <div class="status-line" id="preset-status" role="status"></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="calculator" data-prompt="Explain the difference between the RLUSD and standard fee paths.">Suggested: compare fee paths</button><button class="agent-prompt" type="button" data-suggest="calculator" data-prompt="How do I run and interpret the 15-corridor batch?">Suggested: explain batch results</button></div>
+      </section>
+
+      <section class="panel" id="profile-module" aria-labelledby="profile-title">
+        <div class="module-heading"><div><h2 id="profile-title">Profile &amp; GitHub Storage</h2><p class="panel-intro">Create a non-PII creator profile JSON for manual repository storage. No GitHub write token or API is used by this page.</p></div><button class="agent-action" type="button" data-ask-agent="profile">Ask AI Agent about profiles</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Choose a lowercase profile slug and public display/entity name.</li><li>Enter a public payout address, preferred ledger, and default usage fee.</li><li>Download the JSON and manually add it under <code>profiles/&lt;slug&gt;.json</code> in a GitHub PR.</li></ol></div>
+        <div class="form-grid">
+          <div class="field"><label for="profile-slug">Profile ID / slug</label><input id="profile-slug" value="demo-creator" maxlength="48" autocomplete="off"></div>
+          <div class="field"><label for="profile-name">Display name / entity</label><input id="profile-name" value="Demo Creator Studio" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label for="profile-payout">Public payout address</label><input id="profile-payout" value="raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c" maxlength="64" autocomplete="off"></div>
+          <div class="field"><label for="profile-ledger">Preferred ledger</label><select id="profile-ledger"><option>XRPL</option><option>Xahau</option></select></div>
+          <div class="field"><label for="profile-fee">Default creator usage fee (%)</label><input id="profile-fee" type="number" min="0" max="5" step="0.01" value="0.50"></div>
+        </div>
+        <div class="inline-actions"><button class="button" type="button" id="profile-export">Validate &amp; Download JSON</button><label class="secondary-button" for="profile-import" style="cursor:pointer">Load profile JSON</label><input class="hidden" id="profile-import" type="file" accept="application/json,.json"></div>
+        <div class="output" id="profile-path">Repository path: profiles/demo-creator.json</div>
+        <pre class="output" id="profile-json">Profile JSON preview will appear here.</pre>
+        <div class="status-line" id="profile-status" role="status"></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="profile" data-prompt="Show me the safe manual GitHub workflow for profiles/demo-creator.json.">Suggested: GitHub profile workflow</button><button class="agent-prompt" type="button" data-suggest="profile" data-prompt="Which fields or values should never be included in a public profile?">Suggested: profile privacy check</button></div>
+      </section>
+
+      <section class="panel" id="rail-module" aria-labelledby="rail-title">
+        <div class="module-heading"><div><h2 id="rail-title">Custom Rail Builder</h2><p class="panel-intro">Build an illustrative path. The IAW Rail / ITL™ start block is mandatory and cannot be removed or moved.</p></div><button class="agent-action" type="button" data-ask-agent="rail">Ask AI Agent about custom rails</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Keep the locked IAW ITL™ start block first.</li><li>Add path blocks and reorder them by dragging or using the arrows.</li><li>Choose compliance flags and a creator usage fee, then issue a simulation certificate.</li></ol></div>
+        <div class="form-grid">
+          <div class="field"><label for="rail-block-select">Path block</label><select id="rail-block-select"><option value="source">Source / intent</option><option value="liquidity">Liquidity route</option><option value="screening">Policy screening</option><option value="settlement">Settlement preview</option><option value="attestation">Receipt / attestation</option></select></div>
+          <div class="field"><label for="creator-fee">Creator Usage Fee (%) · simulation</label><input id="creator-fee" type="number" min="0" max="5" step="0.01" value="0.50"><p class="help">Clearly disclose any creator fee. This is a local example, not a recommended or legal rate.</p></div>
+        </div>
+        <button class="secondary-button" type="button" id="rail-add">Add path block</button>
+        <div class="path-list" id="path-list" aria-label="Ordered rail blocks"></div>
+        <div class="fee-summary"><div><small>IAW base fee</small><strong id="rail-base-fee">0.33%</strong></div><div><small>Creator fee</small><strong id="rail-creator-fee">0.50%</strong></div><div><small>Combined simulated fee</small><strong id="rail-total-fee">0.83%</strong></div></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="rail" data-prompt="Suggest a clear order for source, liquidity, screening, settlement, and receipt blocks.">Suggested: sequence path blocks</button><button class="agent-prompt" type="button" data-suggest="rail" data-prompt="Explain how the creator usage fee layers on the IAW Rail fee.">Suggested: explain layered fees</button></div>
+        <div class="status-line" id="rail-status" role="status"></div>
+      </section>
+
+      <section class="panel" id="compliance-module" aria-labelledby="compliance-title">
+        <div class="module-heading"><div><h2 id="compliance-title">Compliance Rules</h2><p class="panel-intro">Select simulation flags to include in certificate and MPT metadata previews. These are not legal advice or evidence of regulatory compliance.</p></div><button class="agent-action" type="button" data-ask-agent="rail">Ask AI Agent about compliance flags</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Select only jurisdiction tags relevant to the hypothetical flow.</li><li>Add any custom rule label without personal data or legal conclusions.</li><li>Review the selected flags in your certificate and metadata preview.</li></ol></div>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="EU_MiCA"> EU MiCA · simulation flag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="UAE_VARA"> UAE VARA tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="UAE_DFSA"> UAE DFSA tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="UAE_CBUAE"> UAE CBUAE tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="UAE_CMA"> UAE CMA tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="US_SEC_TRANSFER"> US/SEC transfer tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="US_CLARITY_ELIGIBILITY"> Clarity eligibility tag</label>
+          <label class="checkbox-item"><input type="checkbox" class="compliance-flag" value="US_RECORDKEEPING"> US recordkeeping tag</label>
+        </div>
+        <div class="field"><label for="custom-jurisdiction">Custom Jurisdiction rule label</label><input id="custom-jurisdiction" maxlength="64" placeholder="Example: Local review required"></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="rail" data-prompt="Explain the difference between a simulation compliance flag and legal advice.">Suggested: flags versus legal advice</button><button class="agent-prompt" type="button" data-suggest="rail" data-prompt="Which available jurisdiction tags can I include in this simulation?">Suggested: review jurisdiction tags</button></div>
+        <div class="status-line" id="compliance-status" role="status">No compliance tags selected.</div>
+      </section>
+
+      <section class="panel" id="itl-module" aria-labelledby="itl-title">
+        <div class="module-heading"><div><h2 id="itl-title">ITL™ Certificate &amp; MPT Builder</h2><p class="panel-intro">Create a local certificate fingerprint and preview a compact simulated MPTokenIssuanceCreate metadata payload.</p></div><button class="agent-action" type="button" data-ask-agent="itl">Ask AI Agent about ITL and MPT</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Arrange the path and select compliance flags above.</li><li>Issue the ITL™ Workflow Certificate to fingerprint those choices.</li><li>Build and inspect the simulated MPT payload; metadata must stay at or below 1,024 UTF-8 bytes.</li><li>Publish a local marketplace fact only after reviewing the previews.</li></ol></div>
+        <div class="inline-actions"><button class="button" type="button" id="issue-certificate">Issue ITL™ Workflow Certificate</button><button class="secondary-button" type="button" id="build-mpt">Build MPT payload preview</button></div>
+        <div class="result-grid">
+          <div class="result-card"><div class="result-label">Certificate fingerprint</div><div class="result-value mono hash" id="certificate-hash">Not issued</div></div>
+          <div class="result-card"><div class="result-label">Metadata budget</div><div class="result-value" id="mpt-bytes">Not built / 1,024 B</div></div>
+        </div>
+        <pre class="output" id="certificate-output">Certificate details will appear here.</pre>
+        <pre class="output" id="mpt-output">MPTokenIssuanceCreate preview will appear here.</pre>
+        <div class="status-line" id="itl-status" role="status"></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="itl" data-prompt="Explain how the mandatory ITL start block and selected path are fingerprinted.">Suggested: explain the certificate</button><button class="agent-prompt" type="button" data-suggest="itl" data-prompt="What fields are in the simulated MPT issuance payload and how is its byte limit checked?">Suggested: explain MPT metadata</button></div>
+      </section>
+
+      <section class="panel" id="market-module" aria-labelledby="market-title">
+        <div class="module-heading"><div><h2 id="market-title">Searchable Marketplace</h2><p class="panel-intro">Search the bundled demo fact and publish local certificate summaries in this browser session only.</p></div><button class="agent-action" type="button" data-ask-agent="itl">Ask AI Agent about Marketplace</button></div>
+        <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Issue a certificate and build the MPT preview first.</li><li>Publish a concise fact to the local demo list; nothing is uploaded.</li><li>Search listings and simulate base plus creator fee math for the current amount.</li></ol></div>
+        <div class="market-controls"><input id="market-search" aria-label="Search marketplace facts" placeholder="Search demo facts"><button class="button" type="button" id="market-publish">Publish local fact</button></div>
+        <div class="market-list" id="market-list"></div>
+        <div class="output" id="market-simulation">Select Simulate on a listing to view its fee math.</div>
+        <div class="status-line" id="market-status" role="status"></div>
+        <div class="agent-prompts"><button class="agent-prompt" type="button" data-suggest="itl" data-prompt="How do I search and publish a marketplace fact without uploading data?">Suggested: publish locally</button><button class="agent-prompt" type="button" data-suggest="itl" data-prompt="Show the two-layer base rail and creator fee math.">Suggested: explain marketplace fees</button></div>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <div><strong>SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT</strong><br>Independent and non-custodial. No keys, funds, or raw PII are held; no transaction is executed.</div>
+    <div class="footer-brand"><img class="logo" src="./LOGOIAW.jpg" alt="Innovative App World logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="logo-fallback" hidden aria-hidden="true">IAW</span><span><strong>SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT</strong><br>Independent and non-custodial. No keys, funds, or raw PII are held; no transaction is executed.</span></div>
     <div>100% Innovative App World LLC · Genders Law &amp; Legacy contextual attribution</div>
   </footer>
 
@@ -487,6 +646,687 @@
         if (message) {
           message.textContent = `Calculator initialization failed: ${error.message}`;
           message.style.color = "#B91C1C";
+        }
+      }
+    }, {once: true});
+  </script>
+  <script>
+    "use strict";
+    document.addEventListener("DOMContentLoaded", () => {
+      const feeDestination = "raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c";
+      const feeRule = "Standard base 0.33% (33 bps); RLUSD-involved routes waive all fees.";
+      const localStorageOnly = "Saved in this page session only; nothing is sent to GitHub.";
+      const modulePrompts = {
+        calculator: [
+          "Explain the RLUSD and standard fee paths.",
+          "How are UTF-8 bytes and SHA-256 calculated?",
+          "What does the zero-PII check verify?"
+        ],
+        profile: [
+          "Show the safe manual GitHub workflow for profiles/demo-creator.json.",
+          "Which values must never go in a public profile?",
+          "How do I validate a profile slug and payout address?"
+        ],
+        rail: [
+          "Suggest a clear order for path blocks.",
+          "Explain the EU MiCA, UAE, and US simulation tags.",
+          "Explain the creator fee on top of the IAW Rail fee."
+        ],
+        itl: [
+          "Explain the ITL Workflow Certificate fingerprint.",
+          "How is the MPT metadata byte ceiling enforced?",
+          "How do I publish and search a demo marketplace fact?"
+        ]
+      };
+      const answers = {
+        calculator: `1. Enter a positive amount and choose an asset mode. ${feeRule} The standard base fee routes to ${feeDestination}. Payload text is measured as UTF-8 against 1,024 bytes and hashed with SHA-256. Common email/phone patterns are rejected; use synthetic text only. Nothing is transmitted.`,
+        profile: `1. Use a lowercase kebab-case slug and a public display/entity name. 2. Add only a public payout address, XRPL/Xahau preference, and a fee percentage. 3. Download JSON as a sync payload and manually place it at profiles/<slug>.json in a GitHub pull request, or describe the change in an issue. Never include personal data, wallet seeds, private keys, passwords, or write tokens. ${localStorageOnly}`,
+        rail: `1. Keep the mandatory IAW Rail / ITL start block first. 2. Add and order illustrative path blocks. 3. Select EU MiCA, UAE VARA/DFSA/CBUAE/CMA, US/SEC & Clarity, or a custom jurisdiction tag as a simulation flag only. ${feeRule} A disclosed creator usage fee is simulated on top of the standard base fee; all fees are waived when RLUSD is involved. These tags are not legal advice.`,
+        itl: `1. Issue an ITL™ Workflow Certificate to hash the selected path and flags. 2. Build the simulated MPTokenIssuanceCreate preview with metadata, Flags, and TransferFee. 3. Check actual UTF-8 metadata bytes (maximum 1,024). 4. Publish a local searchable marketplace fact. No asset is issued and no data is uploaded.`
+      };
+      const corridorNames = [
+        "US retail to Mexico payout", "EU SME to US supplier", "US payroll to Philippines",
+        "UK retail to EU merchant", "Canada remittance to India", "Singapore trade to UAE",
+        "Japan supplier to US", "Brazil retail to Portugal", "Australia payroll to NZ",
+        "US treasury to EU", "Marketplace cross-border checkout", "Xahau invoice sandbox",
+        "Xahau loyalty settlement", "Xahau RWA lifecycle", "Xahau agent-reviewed flow"
+      ];
+      const blockLabels = {
+        iaw: "IAW Rail · ITL™ start",
+        source: "Source / intent",
+        liquidity: "Liquidity route",
+        screening: "Policy screening",
+        settlement: "Settlement preview",
+        attestation: "Receipt / attestation"
+      };
+      const state = {
+        path: [
+          {id: "iaw", locked: true},
+          {id: "source"}, {id: "liquidity"}, {id: "screening"}, {id: "settlement"}, {id: "attestation"}
+        ],
+        certificate: null,
+        mpt: null,
+        listings: [{
+          title: "Synthetic corridor receipt · demo fact",
+          creator: "Demo Creator Studio",
+          slug: "demo-creator",
+          fee: 0.5,
+          description: "Illustrative, non-PII workflow listing. Not a live route.",
+          fingerprint: "Bundled example"
+        }]
+      };
+      let isAdminUnlocked = false;
+      const maxMetadataBytes = 1024;
+      const baseDestination = feeDestination;
+      const bytes = text => new TextEncoder().encode(text).length;
+      const $ = id => {
+        const node = document.getElementById(id);
+        if (!node) throw new Error(`Missing #${id}`);
+        return node;
+      };
+      const setStatus = (id, message, error = false) => {
+        try {
+          const node = $(id);
+          node.textContent = message;
+          node.classList.toggle("error-text", error);
+          node.classList.toggle("success", !error && Boolean(message));
+        } catch (displayError) {
+          console.error("Could not display module status.", displayError);
+        }
+      };
+      const guarded = (statusId, action) => event => {
+        try {
+          const result = action(event);
+          if (result && typeof result.then === "function") {
+            result.catch(error => setStatus(statusId, error.message || String(error), true));
+          }
+        } catch (error) {
+          setStatus(statusId, error.message || String(error), true);
+        }
+      };
+      const on = (id, type, statusId, action) => {
+        $(id).addEventListener(type, guarded(statusId, action));
+      };
+      const safeProfileText = text => {
+        if (/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d/.test(text)) {
+          throw new Error("Possible email or phone detected. Use a synthetic, non-identifying value.");
+        }
+        if (/\b(private[\s_-]*key|seed[\s_-]*phrase|password|token|credential|api[\s_-]*key)\b/i.test(text)) {
+          throw new Error("Secrets and credentials are not allowed in public profiles.");
+        }
+      };
+      const validateProfileTree = value => {
+        if (Array.isArray(value)) {
+          value.forEach(validateProfileTree);
+          return;
+        }
+        if (!value || typeof value !== "object") {
+          if (typeof value === "string") safeProfileText(value);
+          return;
+        }
+        for (const [key, child] of Object.entries(value)) {
+          if (/(private|secret|seed|token|password|credential|api.?key)/i.test(key)) {
+            throw new Error("Profile JSON contains a disallowed secret/credential field.");
+          }
+          validateProfileTree(child);
+        }
+      };
+      const feeParts = (amount, mode, creatorPercent = 0) => {
+        const waived = mode === "rlusd";
+        const base = waived ? 0 : amount * 0.0033;
+        const creator = waived ? 0 : amount * creatorPercent / 100;
+        return {base, creator, total: base + creator, net: amount - base - creator};
+      };
+      const fmtMoney = value => new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 6
+      }).format(value);
+      const amountValue = () => {
+        const field = $("amount");
+        const value = Number(field.value);
+        if (!field.value.trim() || !Number.isFinite(value) || value <= 0 || value > 999999999) {
+          throw new Error("Enter a positive amount no greater than 999,999,999.");
+        }
+        if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-8) {
+          throw new Error("Enter an amount with at most two decimal places.");
+        }
+        return value;
+      };
+      const currentMode = () => $("asset-mode").value === "rlusd" ? "rlusd" : "standard";
+
+      const shaK = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const shaInitial = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      function sha256Fallback(input) {
+        const bitLength = input.length * 8;
+        const length = Math.ceil((input.length + 9) / 64) * 64;
+        const padded = new Uint8Array(length);
+        padded.set(input);
+        padded[input.length] = 128;
+        const view = new DataView(padded.buffer);
+        view.setUint32(length - 8, Math.floor(bitLength / 4294967296));
+        view.setUint32(length - 4, bitLength >>> 0);
+        const hash = new Uint32Array(shaInitial);
+        const words = new Uint32Array(64);
+        const rotate = (value, n) => value >>> n | value << (32 - n);
+        for (let offset = 0; offset < length; offset += 64) {
+          for (let i = 0; i < 16; i++) words[i] = view.getUint32(offset + i * 4);
+          for (let i = 16; i < 64; i++) {
+            const x = words[i - 15], y = words[i - 2];
+            words[i] = (words[i - 16] + (rotate(x,7)^rotate(x,18)^(x>>>3)) + words[i - 7] + (rotate(y,17)^rotate(y,19)^(y>>>10))) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = hash;
+          for (let i = 0; i < 64; i++) {
+            const s1 = rotate(e,6)^rotate(e,11)^rotate(e,25);
+            const choose = (e&f)^(~e&g);
+            const t1 = (h+s1+choose+shaK[i]+words[i])>>>0;
+            const s0 = rotate(a,2)^rotate(a,13)^rotate(a,22);
+            const majority = (a&b)^(a&c)^(b&c);
+            const t2 = (s0+majority)>>>0;
+            h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+          }
+          hash[0]=(hash[0]+a)>>>0; hash[1]=(hash[1]+b)>>>0; hash[2]=(hash[2]+c)>>>0; hash[3]=(hash[3]+d)>>>0;
+          hash[4]=(hash[4]+e)>>>0; hash[5]=(hash[5]+f)>>>0; hash[6]=(hash[6]+g)>>>0; hash[7]=(hash[7]+h)>>>0;
+        }
+        return Array.from(hash, word => word.toString(16).padStart(8,"0")).join("");
+      }
+      async function hashText(text) {
+        const encoded = new TextEncoder().encode(text);
+        try {
+          if (globalThis.crypto?.subtle?.digest) {
+            const result = await globalThis.crypto.subtle.digest("SHA-256", encoded);
+            return Array.from(new Uint8Array(result), value => value.toString(16).padStart(2,"0")).join("");
+          }
+        } catch {
+          return sha256Fallback(encoded);
+        }
+        return sha256Fallback(encoded);
+      }
+      function readProfile() {
+        const profile = {
+          schema_version: 1,
+          profile_id: $("profile-slug").value.trim(),
+          display_name: $("profile-name").value.trim(),
+          payout_address: $("profile-payout").value.trim(),
+          preferred_ledger: $("profile-ledger").value,
+          default_creator_usage_fee_percent: Number($("profile-fee").value)
+        };
+        safeProfileText(`${profile.profile_id} ${profile.display_name}`);
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.profile_id) || profile.profile_id.length > 48) {
+          throw new Error("Profile slug must be lowercase kebab-case (letters, digits, hyphens).");
+        }
+        if (!profile.display_name || profile.display_name.length > 80) throw new Error("Enter a display/entity name up to 80 characters.");
+        if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(profile.payout_address)) throw new Error("Enter a public XRPL/Xahau classic payout address.");
+        if (!["XRPL", "Xahau"].includes(profile.preferred_ledger)) throw new Error("Choose XRPL or Xahau.");
+        if (!Number.isFinite(profile.default_creator_usage_fee_percent) || profile.default_creator_usage_fee_percent < 0 || profile.default_creator_usage_fee_percent > 5) {
+          throw new Error("Creator usage fee must be between 0 and 5 percent.");
+        }
+        return profile;
+      }
+      function downloadText(name, content, type) {
+        const url = URL.createObjectURL(new Blob([content], {type}));
+        const link = document.createElement("a");
+        link.href = url; link.download = name; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function renderProfile() {
+        try {
+          const profile = readProfile();
+          $("profile-path").textContent = `Repository path: profiles/${profile.profile_id}.json`;
+          $("profile-json").textContent = JSON.stringify(profile, null, 2);
+          setStatus("profile-status", "Profile fields pass local format checks. This is not a PII guarantee.");
+          return profile;
+        } catch (error) {
+          $("profile-path").textContent = "Repository path: profiles/<valid-slug>.json";
+          $("profile-json").textContent = "Profile preview unavailable until fields are valid.";
+          setStatus("profile-status", error.message, true);
+          return null;
+        }
+      }
+      function updateFeeSummary() {
+        const rate = Number($("creator-fee").value);
+        const mode = currentMode();
+        const safeRate = Number.isFinite(rate) && rate >= 0 && rate <= 5 ? rate : 0;
+        const parts = feeParts(100, mode, safeRate);
+        $("rail-base-fee").textContent = mode === "rlusd" ? "0.00% · waived" : "0.33%";
+        $("rail-creator-fee").textContent = mode === "rlusd" ? "0.00% · waived" : `${safeRate.toFixed(2)}%`;
+        $("rail-total-fee").textContent = `${(parts.total).toFixed(2)}% of sample gross`;
+      }
+      function selectedCompliance() {
+        const flags = Array.from(document.querySelectorAll(".compliance-flag:checked"), node => node.value);
+        const custom = $("custom-jurisdiction").value.trim();
+        if (custom) {
+          if (custom.length > 64) throw new Error("Custom jurisdiction label is limited to 64 characters.");
+          safeProfileText(custom);
+          flags.push(`CUSTOM:${custom}`);
+        }
+        return flags;
+      }
+      function validCreatorFee() {
+        const value = Number($("creator-fee").value);
+        if (!Number.isFinite(value) || value < 0 || value > 5) throw new Error("Creator usage fee must be between 0 and 5 percent.");
+        return value;
+      }
+      function renderPath() {
+        const list = $("path-list");
+        list.replaceChildren();
+        state.path.forEach((block, index) => {
+          const row = document.createElement("div");
+          row.className = `path-item${block.locked ? " locked" : ""}`;
+          row.dataset.index = String(index);
+          row.draggable = index > 0;
+          const name = document.createElement("span");
+          name.className = "path-label";
+          name.textContent = `${index + 1}. ${blockLabels[block.id] || block.id}`;
+          const tools = document.createElement("span");
+          tools.className = "path-tools";
+          if (index > 0) {
+            for (const [action, label] of [["up","↑"],["down","↓"],["remove","Remove"]]) {
+              const button = document.createElement("button");
+              button.type = "button"; button.className = "small-button";
+              button.dataset.action = action; button.dataset.index = String(index);
+              button.textContent = label;
+              tools.append(button);
+            }
+          } else {
+            tools.textContent = "LOCKED";
+          }
+          row.append(name, tools);
+          list.append(row);
+        });
+      }
+      function renderCompliance() {
+        const flags = selectedCompliance();
+        $("compliance-status").textContent = flags.length ? `${flags.length} simulation flag(s): ${flags.join(", ")}` : "No compliance tags selected.";
+      }
+      function renderMarket() {
+        const query = $("market-search").value.trim().toLowerCase();
+        const list = $("market-list");
+        list.replaceChildren();
+        const visible = state.listings.filter(item => `${item.title} ${item.creator} ${item.description}`.toLowerCase().includes(query));
+        for (const [index, item] of visible.entries()) {
+          const card = document.createElement("div"); card.className = "market-item";
+          const description = document.createElement("div");
+          const title = document.createElement("strong"); title.textContent = item.title;
+          const detail = document.createElement("div"); detail.className = "help";
+          detail.textContent = `${item.creator} · creator fee ${Number(item.fee).toFixed(2)}% · ${item.description}`;
+          description.append(title, detail);
+          const simulate = document.createElement("button"); simulate.type = "button";
+          simulate.className = "small-button"; simulate.dataset.marketIndex = String(state.listings.indexOf(item));
+          simulate.textContent = "Simulate fees";
+          card.append(description, simulate); list.append(card);
+        }
+        if (!visible.length) list.textContent = "No local facts match this search.";
+      }
+      function issueCertificate() {
+        const profile = readProfile();
+        const fee = validCreatorFee();
+        const certificateBody = {
+          type: "IAW ITL Workflow Certificate",
+          simulation_only: true,
+          profile_id: profile.profile_id,
+          mandatory_start_block: "IAW Rail / ITL",
+          path: state.path.map(block => block.id),
+          compliance_flags: selectedCompliance(),
+          creator_usage_fee_percent: fee,
+          fee_policy: feeRule
+        };
+        const canonical = JSON.stringify(certificateBody);
+        return hashText(canonical).then(fingerprint => {
+          state.certificate = {body: certificateBody, fingerprint};
+          $("certificate-hash").textContent = fingerprint;
+          $("certificate-output").textContent = JSON.stringify({...certificateBody, sha256: fingerprint}, null, 2);
+          setStatus("itl-status", "ITL™ Workflow Certificate issued locally; it is not a ledger credential.");
+          return state.certificate;
+        });
+      }
+      function buildMpt() {
+        if (!state.certificate) throw new Error("Issue the ITL™ Workflow Certificate first.");
+        const profile = readProfile();
+        const fee = validCreatorFee();
+        const mode = currentMode();
+        const metadata = {
+          itl_certificate_sha256: state.certificate.fingerprint,
+          compliance_flags: selectedCompliance(),
+          path_blocks: state.path.map(block => block.id),
+          profile_id: profile.profile_id,
+          creator_usage_fee_percent: mode === "rlusd" ? 0 : fee,
+          simulation_only: true,
+          no_raw_pii: true
+        };
+        const metadataText = JSON.stringify(metadata);
+        const metadataBytes = bytes(metadataText);
+        const simulatedTx = {
+          TransactionType: "MPTokenIssuanceCreate",
+          Flags: 0,
+          TransferFee: mode === "rlusd" ? 0 : 33,
+          Metadata: metadataText,
+          SimulationOnly: true
+        };
+        state.mpt = {metadata, metadataText, metadataBytes, simulatedTx};
+        $("mpt-bytes").textContent = `${metadataBytes.toLocaleString("en-US")} / 1,024 B metadata`;
+        $("mpt-bytes").classList.toggle("error-text", metadataBytes > maxMetadataBytes);
+        $("mpt-output").textContent = JSON.stringify(simulatedTx, null, 2);
+        if (metadataBytes > maxMetadataBytes) {
+          setStatus("itl-status", `Metadata is ${metadataBytes - maxMetadataBytes} bytes over the limit. Reduce path/rules.`, true);
+          return false;
+        }
+        setStatus("itl-status", `Simulated MPTokenIssuanceCreate metadata is ${metadataBytes} UTF-8 bytes; Flags=0, TransferFee=${simulatedTx.TransferFee}.`);
+        return true;
+      }
+      function renderBatch() {
+        const amount = amountValue();
+        const mode = currentMode();
+        const parts = feeParts(amount, mode);
+        const batch = $("batch-results");
+        batch.replaceChildren();
+        const summary = document.createElement("strong");
+        summary.textContent = `15 corridors · Gross ${fmtMoney(amount * 15)} · Fees ${fmtMoney(parts.total * 15)} · Net ${fmtMoney(parts.net * 15)}`;
+        batch.append(summary);
+        for (let index = 0; index < corridorNames.length; index += 1) {
+          const row = document.createElement("div");
+          row.textContent = `#${index + 1} ${index < 11 ? "XRPL Testnet" : "Xahau Testnet"} · ${corridorNames[index]} · fee ${fmtMoney(parts.total)} · net ${fmtMoney(parts.net)}`;
+          batch.append(row);
+        }
+        setStatus("preset-status", "Calculated all 15 illustrative corridors locally; no network calls were made.");
+      }
+      function simulateListing(index) {
+        const item = state.listings[index];
+        if (!item) throw new Error("Marketplace item not found.");
+        const amount = amountValue();
+        const parts = feeParts(amount, currentMode(), Number(item.fee) || 0);
+        $("market-simulation").textContent =
+          `${item.title} · Gross ${fmtMoney(amount)} · IAW base fee ${fmtMoney(parts.base)} · Creator usage fee ${fmtMoney(parts.creator)} · Total fees ${fmtMoney(parts.total)} · Net ${fmtMoney(parts.net)}. ` +
+          (currentMode() === "rlusd" ? "RLUSD-involved: both fee layers waived." : `Base fee routed to ${baseDestination}. Creator payout target: ${item.payout || $("profile-payout").value}.`);
+      }
+      function askAgent(module, prompt = "How do I use this module?") {
+        $("assistant-module").value = module;
+        $("assistant-prompt").value = prompt;
+        $("assistant-answer").textContent = answers[module] || answers.calculator;
+        renderSuggestions(module);
+        $("assistant-drawer").classList.remove("hidden");
+        $("assistant-toggle").setAttribute("aria-expanded", "true");
+        $("assistant-toggle").textContent = "Hide assistant";
+        $("assistant").scrollIntoView({behavior: "smooth", block: "nearest"});
+      }
+      function renderSuggestions(module) {
+        const target = $("assistant-suggestions");
+        target.replaceChildren();
+        for (const prompt of modulePrompts[module] || modulePrompts.calculator) {
+          const button = document.createElement("button");
+          button.type = "button"; button.className = "agent-prompt";
+          button.dataset.prompt = prompt; button.dataset.suggest = module;
+          button.textContent = prompt;
+          target.append(button);
+        }
+      }
+      async function copyPrompt() {
+        const text = $("assistant-prompt").value;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            setStatus("assistant-answer", "Prompt copied. Guidance is generated locally.", false);
+            return;
+          }
+        } catch {}
+        const input = document.createElement("textarea");
+        input.value = text; input.style.position = "fixed"; input.style.opacity = "0";
+        document.body.append(input); input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        setStatus("assistant-answer", copied ? "Prompt copied." : "Clipboard unavailable; select and copy the prompt manually.", !copied);
+      }
+      function setupCore() {
+        const nodes = ["amount","asset-mode","destination","payload","calculate","input-message","fee-result","fee-destination",
+          "gross-result","net-result","net-percent","destination-result","gross-bar","fee-bar","net-bar","gross-chart-value",
+          "fee-chart-value","net-chart-value","svg-gross-bar","svg-fee-bar","svg-net-bar","payload-size","payload-remaining",
+          "payload-policy","payload-status","payload-hash"].map($);
+        const update = () => {
+          try {
+            const amount = amountValue();
+            const parts = feeParts(amount, currentMode());
+            const percent = currentMode() === "rlusd" ? 0 : 0.33;
+            $("gross-result").textContent = fmtMoney(amount);
+            $("fee-result").textContent = `${percent.toFixed(2)}% · ${fmtMoney(parts.total)}`;
+            $("fee-destination").textContent = currentMode() === "rlusd" ? "No fee is deducted on RLUSD-involved paths." : `Routed to ${feeDestination}`;
+            $("net-result").textContent = fmtMoney(parts.net);
+            $("net-percent").textContent = `${(parts.net / amount * 100).toFixed(2)}% to target`;
+            $("destination-result").textContent = $("destination").value.trim() || "Not specified";
+            $("gross-chart-value").textContent = fmtMoney(amount);
+            $("fee-chart-value").textContent = fmtMoney(parts.total);
+            $("net-chart-value").textContent = fmtMoney(parts.net);
+            $("gross-bar").style.width = "100%";
+            $("fee-bar").style.width = `${parts.total / amount * 100}%`;
+            $("net-bar").style.width = `${parts.net / amount * 100}%`;
+            $("svg-gross-bar").setAttribute("width", "100");
+            $("svg-fee-bar").setAttribute("width", String(parts.total / amount * 100));
+            $("svg-net-bar").setAttribute("width", String(parts.net / amount * 100));
+            $("input-message").textContent = "";
+            $("input-message").classList.remove("error-text");
+          } catch (error) { setStatus("input-message", error.message, true); }
+          updateFeeSummary();
+        };
+        for (const id of ["amount","asset-mode","destination","payload"]) {
+          $(id).addEventListener("input", update);
+          $(id).addEventListener("change", update);
+        }
+        $("calculate").addEventListener("click", update);
+        update();
+        return nodes.length;
+      }
+      function setupPayload() {
+        let version = 0;
+        const update = async () => {
+          const current = ++version;
+          try {
+            const text = $("payload").value;
+            const count = bytes(text);
+            const remaining = 1024 - count;
+            const possiblePii = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d/.test(text);
+            const compliant = count <= 1024 && !possiblePii;
+            $("payload-size").textContent = `${count.toLocaleString("en-US")} / 1,024 B`;
+            $("payload-remaining").textContent = `${remaining.toLocaleString("en-US")} B remaining`;
+            $("payload-policy").textContent = compliant ? "Compliant" : "Policy Violation";
+            $("payload-policy").classList.toggle("error-text", !compliant);
+            $("payload-policy").classList.toggle("success", compliant);
+            $("payload-status").textContent = count > 1024
+              ? `Over limit by ${count - 1024} bytes.`
+              : possiblePii ? "Possible email/phone pattern detected; remove personal data."
+              : `${count} UTF-8 bytes; common email/phone patterns not detected. Use synthetic text only.`;
+            $("payload-status").classList.toggle("error", !compliant);
+            $("payload-hash").textContent = await hashText(text);
+            if (version !== current) return;
+          } catch (error) { setStatus("payload-status", error.message, true); }
+        };
+        $("payload").addEventListener("input", guarded("payload-status", update));
+        $("payload").addEventListener("change", guarded("payload-status", update));
+        return update();
+      }
+      function setupAssistant() {
+        renderSuggestions("calculator");
+        $("assistant-toggle").addEventListener("click", guarded("assistant-answer", () => {
+          const drawer = $("assistant-drawer");
+          const hidden = drawer.classList.toggle("hidden");
+          $("assistant-toggle").setAttribute("aria-expanded", String(!hidden));
+          $("assistant-toggle").textContent = hidden ? "Show assistant" : "Hide assistant";
+        }));
+        $("assistant-module").addEventListener("change", guarded("assistant-answer", () => renderSuggestions($("assistant-module").value)));
+        $("assistant-ask").addEventListener("click", guarded("assistant-answer", () => {
+          const module = $("assistant-module").value;
+          $("assistant-answer").textContent = answers[module] || answers.calculator;
+        }));
+        $("assistant-copy").addEventListener("click", guarded("assistant-answer", copyPrompt));
+        document.addEventListener("click", guarded("assistant-answer", event => {
+          const context = event.target.closest("[data-ask-agent]");
+          if (context) askAgent(context.dataset.askAgent);
+          const suggestion = event.target.closest("[data-suggest][data-prompt]");
+          if (suggestion) askAgent(suggestion.dataset.suggest, suggestion.dataset.prompt);
+        }));
+      }
+      function setupPresets() {
+        document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", guarded("preset-status", () => {
+          $("asset-mode").value = button.dataset.preset;
+          $("asset-mode").dispatchEvent(new Event("input", {bubbles: true}));
+          setStatus("preset-status", `${button.textContent} applied to calculator.`);
+        })));
+        $("batch-run").addEventListener("click", guarded("preset-status", renderBatch));
+        $("payload-check-preset").addEventListener("click", guarded("preset-status", () => {
+          $("payload").dispatchEvent(new Event("input", {bubbles: true}));
+          $("payload").scrollIntoView({behavior: "smooth", block: "center"});
+          setStatus("preset-status", "Payload bytes and SHA-256 recalculated.");
+        }));
+        $("creator-preset").addEventListener("click", guarded("preset-status", () => {
+          $("asset-mode").value = "standard";
+          $("creator-fee").value = "0.50";
+          $("asset-mode").dispatchEvent(new Event("input", {bubbles: true}));
+          updateFeeSummary();
+          $("rail-module").scrollIntoView({behavior: "smooth", block: "start"});
+          setStatus("preset-status", "Standard path and 0.50% sample creator fee selected.");
+        }));
+      }
+      function setupProfile() {
+        for (const id of ["profile-slug","profile-name","profile-payout","profile-ledger","profile-fee"]) {
+          $(id).addEventListener("input", guarded("profile-status", renderProfile));
+          $(id).addEventListener("change", guarded("profile-status", renderProfile));
+        }
+        const syncDefaultFee = guarded("profile-status", () => {
+          const profile = readProfile();
+          $("creator-fee").value = profile.default_creator_usage_fee_percent.toFixed(2);
+          updateFeeSummary();
+        });
+        $("profile-fee").addEventListener("input", syncDefaultFee);
+        $("profile-fee").addEventListener("change", syncDefaultFee);
+        $("profile-export").addEventListener("click", guarded("profile-status", () => {
+          const profile = readProfile();
+          const json = JSON.stringify(profile, null, 2);
+          $("profile-json").textContent = json;
+          downloadText(`${profile.profile_id}.json`, json, "application/json");
+          setStatus("profile-status", `Downloaded profiles/${profile.profile_id}.json. Add it with GitHub's web UI in a reviewed PR; no token is used here.`);
+        }));
+        $("profile-import").addEventListener("change", guarded("profile-status", async event => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          const data = JSON.parse(await file.text());
+          validateProfileTree(data);
+          $("profile-slug").value = data.profile_id || "";
+          $("profile-name").value = data.display_name || "";
+          $("profile-payout").value = data.payout_address || "";
+          $("profile-ledger").value = data.preferred_ledger || "XRPL";
+          $("profile-fee").value = String(data.default_creator_usage_fee_percent ?? 0);
+          $("creator-fee").value = String(data.default_creator_usage_fee_percent ?? 0);
+          renderProfile();
+          updateFeeSummary();
+          setStatus("profile-status", "Loaded JSON for review. Nothing was persisted or uploaded.");
+          event.target.value = "";
+        }));
+        renderProfile();
+      }
+      function setupRail() {
+        renderPath();
+        $("creator-fee").addEventListener("input", guarded("rail-status", () => { validCreatorFee(); updateFeeSummary(); }));
+        $("creator-fee").addEventListener("change", guarded("rail-status", () => { validCreatorFee(); updateFeeSummary(); }));
+        $("rail-add").addEventListener("click", guarded("rail-status", () => {
+          if (state.path.length >= 12) throw new Error("Path limit is 12 blocks including the mandatory IAW start.");
+          state.path.push({id: $("rail-block-select").value});
+          renderPath(); setStatus("rail-status", "Path block added. Drag it or use arrows to reorder.");
+        }));
+        $("path-list").addEventListener("click", guarded("rail-status", event => {
+          const button = event.target.closest("button[data-action]");
+          if (!button) return;
+          const index = Number(button.dataset.index);
+          if (index <= 0 || index >= state.path.length) return;
+          const action = button.dataset.action;
+          if (action === "remove") state.path.splice(index, 1);
+          else {
+            const target = action === "up" ? index - 1 : index + 1;
+            if (target <= 0 || target >= state.path.length) return;
+            [state.path[index], state.path[target]] = [state.path[target], state.path[index]];
+          }
+          renderPath(); setStatus("rail-status", "Path updated; mandatory IAW start remains locked.");
+        }));
+        let dragIndex = null;
+        $("path-list").addEventListener("dragstart", guarded("rail-status", event => {
+          const row = event.target.closest(".path-item");
+          if (!row || Number(row.dataset.index) === 0) return;
+          dragIndex = Number(row.dataset.index);
+          row.classList.add("dragging");
+          event.dataTransfer?.setData("text/plain", String(dragIndex));
+        }));
+        $("path-list").addEventListener("dragend", guarded("rail-status", event => {
+          event.target.closest(".path-item")?.classList.remove("dragging");
+          dragIndex = null;
+        }));
+        $("path-list").addEventListener("dragover", guarded("rail-status", event => event.preventDefault()));
+        $("path-list").addEventListener("drop", guarded("rail-status", event => {
+          event.preventDefault();
+          const target = Number(event.target.closest(".path-item")?.dataset.index);
+          const source = dragIndex ?? Number(event.dataTransfer?.getData("text/plain"));
+          if (!Number.isInteger(source) || !Number.isInteger(target) || source <= 0 || target <= 0 || source >= state.path.length || target >= state.path.length || source === target) return;
+          const [moved] = state.path.splice(source, 1);
+          state.path.splice(target, 0, moved);
+          renderPath();
+          setStatus("rail-status", "Path reordered; the IAW ITL start remains first.");
+        }));
+        updateFeeSummary();
+      }
+      function setupCompliance() {
+        document.querySelectorAll(".compliance-flag").forEach(input => input.addEventListener("change", guarded("compliance-status", renderCompliance)));
+        $("custom-jurisdiction").addEventListener("input", guarded("compliance-status", renderCompliance));
+        $("custom-jurisdiction").addEventListener("change", guarded("compliance-status", renderCompliance));
+        renderCompliance();
+      }
+      function setupItl() {
+        $("issue-certificate").addEventListener("click", guarded("itl-status", issueCertificate));
+        $("build-mpt").addEventListener("click", guarded("itl-status", buildMpt));
+      }
+      function setupMarketplace() {
+        $("market-search").addEventListener("input", guarded("market-status", renderMarket));
+        $("market-publish").addEventListener("click", guarded("market-status", () => {
+          if (!state.certificate) throw new Error("Issue a certificate before publishing a marketplace fact.");
+          if (!state.mpt || state.mpt.metadataBytes > maxMetadataBytes) throw new Error("Build a compliant MPT metadata preview first.");
+          const profile = readProfile();
+          const listing = {
+            title: `ITL workflow fact · ${profile.profile_id}`,
+            creator: profile.display_name,
+            slug: profile.profile_id,
+            fee: validCreatorFee(),
+            payout: profile.payout_address,
+            fingerprint: state.certificate.fingerprint,
+            description: `${state.mpt.metadataBytes} B simulated metadata · ${selectedCompliance().length} compliance flags.`
+          };
+          state.listings.unshift(listing);
+          renderMarket();
+          setStatus("market-status", `Published "${listing.title}" to this page's temporary marketplace list only.`);
+        }));
+        $("market-list").addEventListener("click", guarded("market-status", event => {
+          const button = event.target.closest("button[data-market-index]");
+          if (button) simulateListing(Number(button.dataset.marketIndex));
+        }));
+        renderMarket();
+      }
+      function setupAdminLock() {
+        $("live-controls").hidden = !isAdminUnlocked;
+      }
+
+      const modules = [
+        ["calculator", setupCore], ["payload", setupPayload], ["assistant", setupAssistant],
+        ["presets", setupPresets], ["profile", setupProfile], ["custom rail", setupRail],
+        ["compliance", setupCompliance], ["ITL/MPT", setupItl], ["marketplace", setupMarketplace],
+        ["admin lock", setupAdminLock]
+      ];
+      for (const [name, initialize] of modules) {
+        try { const result = initialize(); if (result && typeof result.then === "function") result.catch(error => console.error(`${name} initialization failed.`, error)); }
+        catch (error) {
+          console.error(`${name} initialization failed.`, error);
+          const status = document.getElementById(`${name}-status`) || document.getElementById("assistant-answer");
+          if (status) status.textContent = `${name} module could not initialize: ${error.message}`;
         }
       }
     }, {once: true});

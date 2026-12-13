@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "profile_id": "demo-creator",
+  "display_name": "Demo Creator Studio",
+  "payout_address": "raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c",
+  "preferred_ledger": "XRPL",
+  "default_creator_usage_fee_percent": 0.5,
+  "simulation_only": true
+}
