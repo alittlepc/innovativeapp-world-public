@@ -82,6 +82,39 @@
     .stat-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .stat-value { margin-top: 7px; color: var(--navy); font-size: 19px; font-weight: 800; letter-spacing: -.035em; }
     .stat-sub { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .math-visuals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+    .math-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .035); }
+    .math-card h2 { margin: 0; color: var(--navy); font-size: 12px; font-weight: 800; }
+    .math-card-intro { margin: 4px 0 12px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .flow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .flow-cell { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fbfdff; }
+    .flow-cell-label { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .flow-cell-value { margin: 4px 0 6px; color: var(--navy); font-size: 11px; font-weight: 800; overflow-wrap: anywhere; }
+    .flow-track, .budget-track, .corridor-meter { overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+    .flow-track { height: 6px; }
+    .flow-fill { height: 100%; border-radius: inherit; background: var(--ocean); transition: width .2s ease; }
+    #fee-fill { background: var(--amber); }
+    #net-fill { background: var(--green); }
+    .math-note { margin-top: 9px; color: var(--muted); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+    .budget-summary { display: flex; justify-content: space-between; gap: 8px; color: var(--slate); font-size: 10px; font-weight: 700; }
+    .budget-track { height: 12px; margin: 9px 0; }
+    .budget-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease, background .2s ease; }
+    .budget-fill.over { background: var(--red); }
+    .pii-status { display: flex; align-items: flex-start; gap: 6px; color: var(--green); font-size: 9px; font-weight: 700; line-height: 1.5; }
+    .pii-status.fail { color: var(--red); }
+    .batch-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .batch-total { padding: 7px; border-radius: 7px; background: #f8fafc; }
+    .batch-total span { display: block; color: var(--muted); font-size: 8px; font-weight: 700; text-transform: uppercase; }
+    .batch-total strong { display: block; margin-top: 3px; color: var(--navy); font-size: 11px; overflow-wrap: anywhere; }
+    .batch-gates { margin: 9px 0; color: var(--slate); font-size: 9px; font-weight: 700; }
+    .corridor-math-list { display: grid; max-height: 210px; overflow: auto; gap: 5px; }
+    .corridor-math-row { display: grid; grid-template-columns: 35px minmax(60px, 1fr) auto; align-items: center; gap: 6px; font-size: 8px; }
+    .corridor-math-row strong { color: var(--navy); }
+    .corridor-meter { display: block; width: 100%; height: 5px; }
+    .corridor-meter-fill { height: 100%; background: var(--green); }
+    .corridor-meter-fill.fail { background: var(--red); }
+    .corridor-math-net { color: var(--slate); font-family: var(--mono); white-space: nowrap; }
+    .corridor-math-row > span:nth-child(2) { display: grid; min-width: 0; gap: 3px; }
     .panel { overflow: hidden; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 17px; border-bottom: 1px solid var(--line); }
     .panel-title { margin: 0; color: var(--navy); font-size: 14px; font-weight: 800; }
@@ -156,6 +189,8 @@
     .toast[hidden] { display: none; }
     .empty-row { padding: 20px; color: var(--muted); text-align: center; }
     @media (max-width: 1000px) {
+      .math-visuals { grid-template-columns: 1fr 1fr; }
+      .math-card:last-child { grid-column: 1 / -1; }
       .workspace { grid-template-columns: 1fr 1fr; }
       .work-panel:last-child { grid-column: 1 / -1; }
       .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -170,6 +205,8 @@
       .hero { align-items: flex-start; flex-direction: column; }
       .hero-badge { align-self: flex-start; }
       .stat-grid { grid-template-columns: 1fr 1fr; }
+      .math-visuals { grid-template-columns: 1fr; }
+      .math-card:last-child { grid-column: auto; }
       .workspace { grid-template-columns: 1fr; }
       .work-panel:last-child { grid-column: auto; }
       .module-grid { grid-template-columns: 1fr; }
@@ -215,10 +252,43 @@
     <section class="control-view" id="view-control-plane" aria-label="15 corridor control plane">
       <div class="stat-grid" aria-label="Control plane summary">
         <div class="stat-card"><div class="stat-label">Corridor blueprints</div><div class="stat-value">15</div><div class="stat-sub">11 XRPL Testnet · 4 Xahau Testnet</div></div>
-        <div class="stat-card"><div class="stat-label">Default transaction</div><div class="stat-value mono">$999.33</div><div class="stat-sub">Simulation amount · USD equivalent</div></div>
+        <div class="stat-card"><div class="stat-label">Current gross amount</div><div class="stat-value mono" id="current-amount">$999.33</div><div class="stat-sub">Simulation input · USD equivalent</div></div>
         <div class="stat-card"><div class="stat-label">Fee policy</div><div class="stat-value">0.00% / 0.33%</div><div class="stat-sub">RLUSD / standard baseline</div></div>
         <div class="stat-card"><div class="stat-label">Memo ceiling</div><div class="stat-value mono">&le; 1,024 B</div><div class="stat-sub">UTF-8 bytes · no raw PII</div></div>
       </div>
+
+      <section class="math-visuals" aria-label="Live corridor calculations">
+        <article class="math-card">
+          <h2>Fee &amp; Net Flow</h2>
+          <p class="math-card-intro">Live calculation for the selected corridor. Fee and net amounts update with your inputs.</p>
+          <div class="flow-grid">
+            <div class="flow-cell"><div class="flow-cell-label">Gross</div><div class="flow-cell-value mono" id="flow-gross">$999.33</div><div class="flow-track"><div class="flow-fill" id="gross-fill" style="width:100%"></div></div></div>
+            <div class="flow-cell"><div class="flow-cell-label" id="flow-fee-label">Fee · 33 bps</div><div class="flow-cell-value mono" id="flow-fee">$3.30</div><div class="flow-track"><div class="flow-fill" id="fee-fill" style="width:.33%"></div></div></div>
+            <div class="flow-cell"><div class="flow-cell-label">Net settlement</div><div class="flow-cell-value mono" id="flow-net">$996.03</div><div class="flow-track"><div class="flow-fill" id="net-fill" style="width:99.67%"></div></div></div>
+          </div>
+          <div class="math-note" id="flow-note">0.33% (33 bps) standard fee → raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c</div>
+        </article>
+        <article class="math-card">
+          <h2>1,024-Byte Payload Budget</h2>
+          <p class="math-card-intro">Actual UTF-8 bytes of the deterministic JSON proof payload.</p>
+          <div class="budget-summary"><span id="budget-used">0 / 1,024 B used</span><span id="budget-remaining">1,024 B left</span></div>
+          <div class="budget-track" id="budget-track" role="progressbar" aria-label="Payload byte budget" aria-valuemin="0" aria-valuemax="1024" aria-valuenow="0"><div class="budget-fill" id="budget-fill"></div></div>
+          <div class="pii-status" id="pii-status">✓ Raw reference excluded; SHA-256 digest only.</div>
+          <div class="math-note mono" id="live-hash">SHA-256 · calculating…</div>
+        </article>
+        <article class="math-card">
+          <h2>15-Corridor Batch Math</h2>
+          <p class="math-card-intro" id="batch-caption">Live totals for the current inputs across all corridor blueprints.</p>
+          <div class="batch-totals">
+            <div class="batch-total"><span>Gross · 15 corridors</span><strong class="mono" id="batch-gross">Calculating…</strong></div>
+            <div class="batch-total"><span>Fees</span><strong class="mono" id="batch-fees">Calculating…</strong></div>
+            <div class="batch-total"><span>Net</span><strong class="mono" id="batch-net">Calculating…</strong></div>
+            <div class="batch-total"><span>Fee rate</span><strong id="batch-rate">Calculating…</strong></div>
+          </div>
+          <div class="batch-gates" id="batch-gates" aria-live="polite">Calculating 15 pass/fail gates…</div>
+          <div class="corridor-math-list" id="corridor-math-list" aria-label="Per-corridor calculated net and gate status"></div>
+        </article>
+      </section>
 
       <section class="panel" aria-labelledby="corridor-heading">
         <div class="panel-head">
@@ -238,7 +308,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Illustrative corridor</th><th>Network</th><th>Purpose</th><th>Default</th><th>Preview</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Illustrative corridor</th><th>Network</th><th>Purpose</th><th>Gross / fee</th><th>Net</th><th>Gate</th><th></th></tr></thead>
             <tbody id="corridor-rows"></tbody>
           </table>
         </div>
@@ -348,7 +418,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-notice"><strong>SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT.</strong> InnovativeApp.world is independent and non-custodial; it never holds user private keys, funds, or raw PII. It is not an official Ripple, XRPL Foundation (XRPLF), or Evernorth product. All banking and retail corridors are Illustrative Reference Blueprints. © 2026 Innovative App World LLC · 100% ownership.</div>
+      <div class="footer-notice"><strong>SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT.</strong> InnovativeApp.world is independent and non-custodial; it never holds user private keys, funds, or raw PII. It is not an official Ripple, XRPL Foundation (XRPLF), or Evernorth product. All banking and retail corridors are Illustrative Reference Blueprints. © 2026 Innovative App World LLC · 100% ownership. <br><strong>Genders Law &amp; Legacy:</strong> named for contextual reference only. No affiliation, endorsement, license, ownership, or right to reproduce third-party material is claimed; applicable rights remain with their respective holders.</div>
       <button class="lock-button" type="button" id="admin-unlock" aria-label="Admin unlock">🔒 Admin</button>
     </div>
   </footer>
@@ -378,7 +448,8 @@
       {id: 15, name: "Xahau agent-reviewed flow", network: "Xahau Testnet", purpose: "sandbox", description: "Preview a human-reviewed agent workflow; no autonomous action is performed."}
     ];
     const purposeNames = {retail: "Retail & marketplace", remittance: "Remittance & payroll", trade: "Trade & treasury", rwa: "MPT & RWA", sandbox: "Sandbox & agents"};
-    const state = {selectedId: 1, receipt: null, previewCount: 0};
+    let isAdminUnlocked = false;
+    const state = {selectedId: 1, receipt: null, inspected: false, results: [], refreshVersion: 0};
     const rows = document.getElementById("corridor-rows");
     const filter = document.getElementById("purpose-filter");
     const amountInput = document.getElementById("amount");
@@ -386,6 +457,33 @@
     const referenceInput = document.getElementById("reference");
     const rlusdInput = document.getElementById("rlusd-involved");
     const toast = document.getElementById("toast");
+
+    function formatMoney(value) {
+      return `$${value.toFixed(2)}`;
+    }
+
+    function formatExactMoney(value) {
+      const trimmed = value.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+      const [whole, fraction = ""] = trimmed.split(".");
+      return `$${whole}.${fraction.padEnd(2, "0")}`;
+    }
+
+    function getInputValues() {
+      const amount = Number(amountInput.value);
+      const reference = referenceInput.value.trim();
+      const errors = [];
+      if (!Number.isFinite(amount) || amount <= 0) errors.push("Enter an amount greater than zero.");
+      if (amount > 999999999) errors.push("Amount exceeds the supported simulation limit.");
+      if (Number.isFinite(amount) && Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8) errors.push("Enter an amount with no more than two decimal places.");
+      if (!reference || reference.length > 64) errors.push("Enter a synthetic reference of 1–64 characters.");
+      if (/[\u0000-\u001f\u007f]/.test(reference)) errors.push("Synthetic reference cannot contain control characters.");
+      return {amount, reference, asset: assetInput.value, rlusdInvolved: assetInput.value === "RLUSD" || rlusdInput.checked, feeBps: assetInput.value === "RLUSD" || rlusdInput.checked ? 0 : 33, errors};
+    }
+
+    function calculateAmounts(amount, feeBps) {
+      const fee = feeBps === 0 ? 0 : amount * 0.0033;
+      return {gross: amount, fee, net: amount - fee, feeBps, feePercent: feeBps / 100};
+    }
 
     function showToast(message) {
       toast.textContent = message;
@@ -395,8 +493,9 @@
     }
 
     function setAdminUnlocked(unlocked) {
-      document.getElementById("live-controls").hidden = !unlocked;
-      document.getElementById("admin-unlock").textContent = unlocked ? "🔓 Admin" : "🔒 Admin";
+      isAdminUnlocked = Boolean(unlocked);
+      document.getElementById("live-controls").hidden = !isAdminUnlocked;
+      document.getElementById("admin-unlock").textContent = isAdminUnlocked ? "🔓 Admin" : "🔒 Admin";
     }
 
     async function sha256Hex(value) {
@@ -410,20 +509,23 @@
       const shown = corridors.filter(item => selectedPurpose === "all" || item.purpose === selectedPurpose);
       rows.replaceChildren();
       for (const item of shown) {
+        const result = state.results.find(entry => entry.corridorId === item.id);
         const tr = document.createElement("tr");
         if (item.id === state.selectedId) tr.classList.add("selected");
         tr.innerHTML = `<td><span class="corridor-id mono">#${item.id}</span></td>
           <td><span class="corridor-name">${item.name}</span></td>
           <td><span class="network ${item.network.startsWith("Xahau") ? "xahau" : ""}">${item.network}</span></td>
           <td>${purposeNames[item.purpose]}</td>
-          <td class="mono">$999.33</td>
-          <td><span class="status ${state.receipt?.corridorId === item.id ? "pass" : ""}">${state.receipt?.corridorId === item.id ? "Inspected" : "Ready"}</span></td>
+          <td class="mono">${result && !result.error ? `${formatMoney(result.gross)} / ${formatExactMoney(result.fee)}` : "—"}</td>
+          <td class="mono">${result && !result.error ? formatExactMoney(result.net) : "—"}</td>
+          <td><span class="status ${result?.compliant ? "pass" : result ? "violation" : ""}">${result ? result.compliant ? "Compliant" : "Policy Violation" : "Calculating"}</span></td>
           <td><button class="btn inspect-row" type="button" data-id="${item.id}">Inspect</button></td>`;
         rows.append(tr);
       }
-      if (shown.length === 0) rows.innerHTML = '<tr><td class="empty-row" colspan="7">No corridors match this purpose track.</td></tr>';
+      if (shown.length === 0) rows.innerHTML = '<tr><td class="empty-row" colspan="8">No corridors match this purpose track.</td></tr>';
       rows.querySelectorAll(".inspect-row").forEach(button => button.addEventListener("click", async () => {
         selectCorridor(Number(button.dataset.id));
+        state.inspected = false;
         await inspectSelected();
       }));
     }
@@ -432,6 +534,9 @@
       const corridor = corridors.find(item => item.id === id);
       if (!corridor) throw new Error(`Unknown corridor: ${id}`);
       state.selectedId = id;
+      state.inspected = false;
+      state.receipt = null;
+      clearReceiptDisplay();
       document.getElementById("selected-corridor").textContent = `Corridor #${id} · ${corridor.network} · ${purposeNames[corridor.purpose]}`;
       document.getElementById("use-case-description").textContent = corridor.description;
       renderRows();
@@ -456,82 +561,223 @@
       }
     }
 
-    async function inspectSelected() {
-      const corridor = corridors.find(item => item.id === state.selectedId);
-      const amount = Number(amountInput.value);
-      const reference = referenceInput.value.trim();
-      const inputErrors = [];
-      if (!Number.isFinite(amount) || amount <= 0) inputErrors.push("Enter an amount greater than zero.");
-      if (amount > 999999999) inputErrors.push("Amount exceeds the supported simulation limit.");
-      if (!reference || reference.length > 64) inputErrors.push("Enter a synthetic reference of 1–64 characters.");
-      if (/[\u0000-\u001f\u007f]/.test(reference)) inputErrors.push("Synthetic reference cannot contain control characters.");
-      if (inputErrors.length) {
-        state.receipt = null;
-        document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Correct the input errors to generate a proof receipt.</div>';
-        document.getElementById("gate-message").textContent = inputErrors.join(" ");
-        document.getElementById("copy-summary").disabled = true;
-        document.getElementById("copy-json").disabled = true;
-        document.getElementById("export-txt").disabled = true;
-        setGateResults(false, inputErrors);
-        renderRows();
-        return;
-      }
-      if (!globalThis.crypto?.subtle) {
-        showToast("Web Crypto is unavailable. Open the site over HTTPS to create a SHA-256 receipt.");
-        document.getElementById("gate-message").textContent = "Secure Web Crypto is required; no receipt was generated.";
-        return;
-      }
-      const feeBps = assetInput.value === "RLUSD" || rlusdInput.checked ? 0 : 33;
-      const feeAmount = (amount * feeBps / 10000).toFixed(2);
-      const referenceHash = await sha256Hex(reference);
-      const nextSequence = state.previewCount + 1;
+    function buildPayload(corridor, inputs, referenceHash) {
+      const amounts = calculateAmounts(inputs.amount, inputs.feeBps);
       const payload = {
         type: "ITL/ANCHOR",
         mode: "simulation",
         corridor: corridor.id,
         network: corridor.network,
-        sequence: nextSequence,
-        amount_usd: Number(amount.toFixed(2)),
-        asset: assetInput.value,
-        rlusd_involved: assetInput.value === "RLUSD" || rlusdInput.checked,
-        fee_bps: feeBps,
-        fee_amount_usd: feeAmount,
-        fee_destination: FEE_DESTINATION,
+        sequence: corridor.id,
+        amount_usd: Number(inputs.amount.toFixed(2)),
+        asset: inputs.asset,
+        rlusd_involved: inputs.rlusdInvolved,
+        fee_bps: amounts.feeBps,
+        fee_rate_percent: amounts.feePercent.toFixed(2),
+        fee_amount_usd: amounts.fee.toFixed(6),
+        net_amount_usd: amounts.net.toFixed(6),
+        fee_destination: amounts.feeBps === 0 ? null : FEE_DESTINATION,
         purpose: corridor.purpose,
         reference_sha256: referenceHash
       };
-      const json = JSON.stringify(payload);
+      return {payload, json: JSON.stringify(payload), amounts};
+    }
+
+    async function calculateCorridor(corridor, inputs) {
+      if (inputs.errors.length) return {corridorId: corridor.id, compliant: false, error: inputs.errors.join(" ")};
+      const referenceHash = await sha256Hex(inputs.reference);
+      const {payload, json, amounts} = buildPayload(corridor, inputs, referenceHash);
       const byteLength = new TextEncoder().encode(json).length;
       const compliant = byteLength <= 1024;
       const proofHash = await sha256Hex(json);
-      state.previewCount = nextSequence;
-      if (!compliant) {
-        state.receipt = null;
-        document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Payload exceeds the 1,024-byte limit; no receipt is available.</div>';
-        document.getElementById("gate-message").textContent = `Policy Violation: payload is ${byteLength} bytes; maximum is 1,024 bytes.`;
-        setGateResults(false, ["Payload exceeds the strict 1,024-byte ceiling."]);
-        renderRows();
+      return {corridorId: corridor.id, ...amounts, payload, json, byteLength, remainingBytes: 1024 - byteLength, referenceHash, proofHash, compliant, error: compliant ? null : "Payload exceeds the 1,024-byte limit."};
+    }
+
+    function setCalculationError(message) {
+      state.results = corridors.map(corridor => ({corridorId: corridor.id, compliant: false, error: message}));
+      state.inspected = false;
+      state.receipt = null;
+      document.getElementById("gate-message").textContent = message;
+      document.getElementById("live-hash").textContent = "SHA-256 unavailable";
+      document.getElementById("pii-status").textContent = "✕ No proof generated; secure Web Crypto is required.";
+      document.getElementById("pii-status").classList.add("fail");
+      document.getElementById("flow-gross").textContent = "—";
+      document.getElementById("flow-fee").textContent = "—";
+      document.getElementById("flow-net").textContent = "—";
+      document.getElementById("gross-fill").style.width = "0%";
+      document.getElementById("fee-fill").style.width = "0%";
+      document.getElementById("net-fill").style.width = "0%";
+      document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">No receipt generated. Correct the inputs or open this site over HTTPS.</div>';
+      for (const id of ["copy-summary", "copy-json", "export-txt"]) document.getElementById(id).disabled = true;
+      renderBatch();
+      renderRows();
+      setGateResults(false, [message]);
+    }
+
+    function renderFlow(result) {
+      const ratio = result.gross > 0 ? result.net / result.gross * 100 : 0;
+      const feeRatio = result.gross > 0 ? result.fee / result.gross * 100 : 0;
+      document.getElementById("flow-gross").textContent = formatMoney(result.gross);
+      document.getElementById("flow-fee-label").textContent = `Fee · ${result.feeBps} bps`;
+      document.getElementById("flow-fee").textContent = formatExactMoney(result.fee);
+      document.getElementById("flow-net").textContent = formatExactMoney(result.net);
+      document.getElementById("gross-fill").style.width = "100%";
+      document.getElementById("fee-fill").style.width = `${feeRatio}%`;
+      document.getElementById("fee-fill").title = `${feeRatio.toFixed(4)}% of gross`;
+      document.getElementById("net-fill").style.width = `${ratio}%`;
+      document.getElementById("flow-note").textContent = result.feeBps === 0
+        ? "0.00% (0 bps) RLUSD path · $0.00 fee deducted · 100.00% net to target."
+        : `0.33% (33 bps) baseline · ${formatExactMoney(result.fee)} fee → ${FEE_DESTINATION}`;
+    }
+
+    function renderBudget(result) {
+      const percent = result.byteLength / 1024 * 100;
+      document.getElementById("budget-used").textContent = `${result.byteLength.toLocaleString("en-US")} / 1,024 B used`;
+      document.getElementById("budget-remaining").textContent = `${result.remainingBytes.toLocaleString("en-US")} B remaining`;
+      const track = document.getElementById("budget-track");
+      track.setAttribute("aria-valuenow", String(result.byteLength));
+      document.getElementById("budget-fill").style.width = `${Math.min(percent, 100)}%`;
+      document.getElementById("budget-fill").classList.toggle("over", !result.compliant);
+      document.getElementById("pii-status").textContent = `✓ Raw reference excluded; SHA-256 digest only · ${result.compliant ? "payload within limit" : "payload exceeds limit"}.`;
+      document.getElementById("pii-status").classList.toggle("fail", !result.compliant);
+      document.getElementById("live-hash").textContent = `SHA-256 · ${result.proofHash}`;
+    }
+
+    function renderBatch() {
+      const valid = state.results.filter(result => !result.error);
+      const gross = valid.reduce((total, result) => total + result.gross, 0);
+      const fees = valid.reduce((total, result) => total + result.fee, 0);
+      const net = valid.reduce((total, result) => total + result.net, 0);
+      const passing = state.results.filter(result => result.compliant).length;
+      const failing = state.results.length - passing;
+      document.getElementById("batch-gross").textContent = formatExactMoney(gross);
+      document.getElementById("batch-fees").textContent = formatExactMoney(fees);
+      document.getElementById("batch-net").textContent = formatExactMoney(net);
+      const selected = state.results.find(result => result.corridorId === state.selectedId);
+      document.getElementById("batch-rate").textContent = selected && !selected.error ? `${selected.feePercent.toFixed(2)}% · ${selected.feeBps} bps` : "—";
+      document.getElementById("batch-gates").textContent = `${passing} pass · ${failing} fail of ${state.results.length} corridors`;
+      const list = document.getElementById("corridor-math-list");
+      list.replaceChildren();
+      for (const corridor of corridors) {
+        const result = state.results.find(item => item.corridorId === corridor.id);
+        const line = document.createElement("div");
+        line.className = "corridor-math-row";
+        const id = document.createElement("strong");
+        id.textContent = `#${corridor.id}`;
+        const detail = document.createElement("span");
+        if (result && !result.error) {
+          detail.innerHTML = `<span class="corridor-meter"><span class="corridor-meter-fill ${result.compliant ? "" : "fail"}" style="display:block;width:${Math.min(result.byteLength / 1024 * 100, 100)}%"></span></span><span class="corridor-math-net">${formatExactMoney(result.fee)} fee · ${formatExactMoney(result.net)} net · ${result.byteLength} B</span>`;
+        } else {
+          detail.textContent = result?.error ?? "Calculating";
+        }
+        const gate = document.createElement("span");
+        gate.className = `status ${result?.compliant ? "pass" : result ? "violation" : ""}`;
+        gate.textContent = result ? result.compliant ? "Pass" : "Fail" : "Pending";
+        line.append(id, detail, gate);
+        list.append(line);
+      }
+    }
+
+    function renderReceipt(result) {
+      if (!result || result.error || !result.compliant) {
+        document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Correct the input errors to generate a compliant proof receipt.</div>';
+        for (const id of ["copy-summary", "copy-json", "export-txt"]) document.getElementById(id).disabled = true;
         return;
       }
-      state.receipt = {corridorId: corridor.id, payload, json, byteLength, proofHash, feeBps, feeAmount, sequence: nextSequence};
+      state.receipt = result;
       document.getElementById("receipt-content").innerHTML = `
         <div class="receipt-metrics">
-          <div class="metric"><div class="metric-label">Memo size</div><div class="metric-value mono">&le;1,024B · ${byteLength} B</div></div>
-          <div class="metric"><div class="metric-label">Fee</div><div class="metric-value">${feeBps === 0 ? "0.00% (0 bps)" : "0.33% (33 bps)"} · $${feeAmount}</div></div>
-          <div class="metric" style="grid-column:1/-1"><div class="metric-label">SHA-256 proof</div><div class="metric-value mono hash">${proofHash}</div></div>
+          <div class="metric"><div class="metric-label">Memo size</div><div class="metric-value mono">&le;1,024B · ${result.byteLength} B · ${result.remainingBytes} B left</div></div>
+          <div class="metric"><div class="metric-label">Fee · net</div><div class="metric-value">${result.feeBps === 0 ? "0.00% (0 bps)" : "0.33% (33 bps)"} · ${formatExactMoney(result.fee)} / ${formatExactMoney(result.net)}</div></div>
+          <div class="metric" style="grid-column:1/-1"><div class="metric-label">SHA-256 proof</div><div class="metric-value mono hash">${result.proofHash}</div></div>
         </div><pre id="receipt-json"></pre>`;
-      document.getElementById("receipt-json").textContent = json;
-      document.getElementById("gate-message").textContent = `Compliant simulation receipt #${nextSequence} created locally. No network request or settlement was performed.`;
-      setGateResults(true, [
-        "Simulation mode is active; no wallet or network adapter is connected.",
-        "Only the SHA-256 digest of the synthetic reference appears in the memo.",
-        feeBps === 0 ? "RLUSD is involved: fee is enforced at 0.00% (0 bps)." : "No RLUSD involvement: 0.33% (33 bps) standard baseline applies.",
-        `UTF-8 payload size is ${byteLength} bytes, within the 1,024-byte ceiling.`
-      ]);
-      document.getElementById("copy-summary").disabled = false;
-      document.getElementById("copy-json").disabled = false;
-      document.getElementById("export-txt").disabled = false;
-      renderRows();
+      document.getElementById("receipt-json").textContent = result.json;
+      for (const id of ["copy-summary", "copy-json", "export-txt"]) document.getElementById(id).disabled = false;
+    }
+
+    function clearReceiptDisplay() {
+      document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Inspect a corridor to generate its compact simulation receipt.</div>';
+      for (const id of ["copy-summary", "copy-json", "export-txt"]) document.getElementById(id).disabled = true;
+    }
+
+    async function refreshMath() {
+      const version = ++state.refreshVersion;
+      const inputs = getInputValues();
+      if (inputs.errors.length) {
+        state.results = corridors.map(corridor => ({corridorId: corridor.id, compliant: false, error: inputs.errors.join(" ")}));
+        state.inspected = false;
+        state.receipt = null;
+        document.getElementById("current-amount").textContent = Number.isFinite(inputs.amount) ? formatMoney(inputs.amount) : "Invalid";
+        document.getElementById("gate-message").textContent = inputs.errors.join(" ");
+        document.getElementById("budget-used").textContent = "— / 1,024 B";
+        document.getElementById("budget-remaining").textContent = "— B remaining";
+        document.getElementById("budget-fill").style.width = "0%";
+        document.getElementById("budget-track").setAttribute("aria-valuenow", "0");
+        document.getElementById("live-hash").textContent = "SHA-256 · unavailable for invalid inputs";
+        document.getElementById("pii-status").textContent = "✕ Correct inputs before calculating a proof.";
+        document.getElementById("pii-status").classList.add("fail");
+        document.getElementById("flow-gross").textContent = "—";
+        document.getElementById("flow-fee").textContent = "—";
+        document.getElementById("flow-net").textContent = "—";
+        document.getElementById("flow-note").textContent = inputs.errors.join(" ");
+        document.getElementById("gross-fill").style.width = "0%";
+        document.getElementById("fee-fill").style.width = "0%";
+        document.getElementById("net-fill").style.width = "0%";
+        document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Correct the input errors to calculate a proof receipt.</div>';
+        for (const id of ["copy-summary", "copy-json", "export-txt"]) document.getElementById(id).disabled = true;
+        renderBatch();
+        renderRows();
+        setGateResults(false, inputs.errors);
+        return;
+      }
+      if (!globalThis.crypto?.subtle) {
+        setCalculationError("Web Crypto is unavailable. Open this site over HTTPS to calculate SHA-256 proofs.");
+        return;
+      }
+      try {
+        const results = await Promise.all(corridors.map(corridor => calculateCorridor(corridor, inputs)));
+        if (version !== state.refreshVersion) return;
+        state.results = results;
+        const selected = results.find(result => result.corridorId === state.selectedId);
+        document.getElementById("current-amount").textContent = formatMoney(inputs.amount);
+        if (selected && !selected.error) {
+          renderFlow(selected);
+          renderBudget(selected);
+          if (state.inspected) renderReceipt(selected);
+          document.getElementById("gate-message").textContent = `${results.filter(result => result.compliant).length} of 15 corridor payloads pass the 1,024-byte check. All calculations are local; no transaction was sent.`;
+          const messages = [
+            "Simulation only; no wallet, key, or network adapter is connected.",
+            "Raw reference is excluded; the memo contains its SHA-256 digest only.",
+            selected.feeBps === 0 ? "RLUSD path: 0.00% fee and 100.00% net to target." : "Standard non-RLUSD path: 0.33% fee routed to the configured destination.",
+            `Payload is ${selected.byteLength} bytes with ${selected.remainingBytes} bytes remaining.`
+          ];
+          setGateResults(selected.compliant, messages);
+        } else if (selected) {
+          state.receipt = null;
+          state.inspected = false;
+          document.getElementById("gate-message").textContent = selected.error;
+          document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">This corridor failed its payload policy gate.</div>';
+          setGateResults(false, [selected.error]);
+        }
+        renderBatch();
+        renderRows();
+      } catch (error) {
+        if (version !== state.refreshVersion) return;
+        setCalculationError(`Calculation failed: ${error.message}`);
+        showToast(`Could not calculate the proof: ${error.message}`);
+      }
+    }
+
+    async function inspectSelected() {
+      await refreshMath();
+      const result = state.results.find(item => item.corridorId === state.selectedId);
+      if (!result || result.error || !result.compliant) {
+        state.inspected = false;
+        renderReceipt(null);
+        return;
+      }
+      state.inspected = true;
+      renderReceipt(result);
     }
 
     function receiptSummary() {
@@ -540,10 +786,11 @@
       return [
         "InnovativeApp.world — SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT",
         `Corridor: #${receipt.corridorId} (${corridors[receipt.corridorId - 1].name})`,
-        `Sequence: ${receipt.sequence}`,
-        `Memo size: ${receipt.byteLength} UTF-8 bytes (maximum 1,024)`,
-        `Fee: ${receipt.feeBps === 0 ? "0.00% (0 bps)" : "0.33% (33 bps)"} · $${receipt.feeAmount}`,
-        `Fee destination: ${FEE_DESTINATION}`,
+        `Gross: ${formatMoney(receipt.gross)}`,
+        `Fee: ${receipt.feePercent.toFixed(2)}% (${receipt.feeBps} bps) · ${formatExactMoney(receipt.fee)}`,
+        `Net settlement: ${formatExactMoney(receipt.net)}`,
+        `Memo: ${receipt.byteLength} UTF-8 bytes · ${receipt.remainingBytes} bytes remaining (maximum 1,024)`,
+        `Fee destination: ${receipt.feeBps === 0 ? "None (RLUSD zero-fee path)" : FEE_DESTINATION}`,
         `SHA-256: ${receipt.proofHash}`,
         "No network transaction was sent."
       ].join("\n");
@@ -569,23 +816,26 @@
     filter.addEventListener("change", renderRows);
     document.getElementById("inspect").addEventListener("click", inspectSelected);
     document.getElementById("run-all").addEventListener("click", async () => {
-      for (const corridor of corridors) {
-        selectCorridor(corridor.id);
-        await inspectSelected();
-        if (!state.receipt) return;
-      }
-      showToast("All 15 corridor previews passed locally. No transactions were sent.");
+      await refreshMath();
+      const passing = state.results.filter(result => result.compliant).length;
+      const failing = state.results.length - passing;
+      document.getElementById("batch-caption").textContent = `Batch run complete: ${passing} pass · ${failing} fail. All 15 corridor calculations were executed locally.`;
+      const selected = state.results.find(result => result.corridorId === state.selectedId);
+      state.inspected = Boolean(selected && selected.compliant);
+      if (state.inspected) renderReceipt(selected);
+      showToast(`Run All complete: ${passing} pass, ${failing} fail across 15 corridors. No transactions were sent.`);
     });
     document.getElementById("clear-preview").addEventListener("click", () => {
+      state.inspected = false;
       state.receipt = null;
-      document.getElementById("receipt-content").innerHTML = '<div class="receipt-placeholder">Inspect a corridor to generate its compact simulation receipt.</div>';
-      document.getElementById("gate-message").textContent = "Preview reset. No network activity occurred.";
-      document.getElementById("copy-summary").disabled = true;
-      document.getElementById("copy-json").disabled = true;
-      document.getElementById("export-txt").disabled = true;
-      setGateResults(true, ["Simulation mode is active; no wallet or network adapter is connected.", "Memo payload excludes raw references and personal information.", "Fee selection follows the RLUSD zero-fee rule.", "Compact UTF-8 payload remains at or below 1,024 bytes."]);
-      renderRows();
+      clearReceiptDisplay();
+      document.getElementById("batch-caption").textContent = "Live totals for the current inputs across all corridor blueprints.";
+      refreshMath();
     });
+    amountInput.addEventListener("input", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
+    referenceInput.addEventListener("input", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
+    assetInput.addEventListener("change", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
+    rlusdInput.addEventListener("change", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
     document.getElementById("copy-summary").addEventListener("click", () => copyText(receiptSummary(), "Summary"));
     document.getElementById("copy-json").addEventListener("click", () => copyText(state.receipt?.json ?? "", "JSON"));
     document.getElementById("export-txt").addEventListener("click", () => {
@@ -593,7 +843,7 @@
       const url = URL.createObjectURL(new Blob([content], {type: "text/plain;charset=utf-8"}));
       const link = document.createElement("a");
       link.href = url;
-      link.download = `iaw-simulation-receipt-${state.receipt.sequence}.txt`;
+      link.download = `iaw-simulation-receipt-corridor-${state.receipt.corridorId}.txt`;
       link.click();
       URL.revokeObjectURL(url);
       showToast("Simulation receipt exported as .txt.");
@@ -607,7 +857,7 @@
     });
 
     async function requestAdminUnlock() {
-      if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+      if (isAdminUnlocked) {
         sessionStorage.removeItem(STORAGE_KEY);
         setAdminUnlocked(false);
         showToast("Admin controls hidden for this tab.");
@@ -638,8 +888,8 @@
 
     document.getElementById("fee-destination").value = FEE_DESTINATION;
     setAdminUnlocked(sessionStorage.getItem(STORAGE_KEY) === "1");
-    renderRows();
     selectCorridor(1);
+    refreshMath();
   </script>
 </body>
 </html>

@@ -4,6 +4,8 @@
 
 InnovativeApp.world is a static, browser-only simulation of a 15-corridor control plane. It is **100% owned by Innovative App World LLC**. The app demonstrates illustrative payment-flow blueprints; it does not initiate, settle, custody, or transmit payments.
 
+The interface performs deterministic client-side fee, net-settlement, UTF-8 payload-size, and SHA-256 calculations from the current inputs. **Run All 15 Corridors** recalculates and displays each corridor's fee, net, payload size, gate outcome, and aggregate totals. Standard fees use `amount × 0.0033` (33 bps); the RLUSD-involved path charges zero. Fee/net calculations and payload values use up to six decimal places; the gross input is limited to cents. The receipt payload is capped at 1,024 UTF-8 bytes.
+
 ## Operating boundaries
 
 - **Simulation only:** all visitor-facing runs are local previews. No blockchain, wallet, signing service, or transaction-broadcast integration is included.
@@ -12,6 +14,7 @@ InnovativeApp.world is a static, browser-only simulation of a 15-corridor contro
 - **Privacy and payloads:** on-ledger `ITL/ANCHOR` memo examples contain no raw PII and are limited to **at most 1,024 UTF-8 bytes**. The demo hashes an opaque, synthetic reference in the browser with Web Crypto SHA-256; it does not put the reference itself in the payload.
 - **Fees:** **0.00% (0 bps)** whenever RLUSD is involved or exchanged for RLUSD; otherwise the standard baseline is **0.33% (33 bps)**, routed to `raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c`. The demo never applies a 0.75% fee.
 - **Admin-only testnet UI:** testnet controls are hidden by default. Unlocking the UI does not enable a transaction: no signing or broadcast adapter is present. Replace the placeholder SHA-256 passphrase hash in `index.html` before configuring any testnet integration. The unlock stores only `iaw_admin_unlocked = "1"` in the current tab's `sessionStorage`.
+- **Genders Law & Legacy:** named in the interface for contextual reference only. The project claims no affiliation, endorsement, license, ownership, or right to reproduce third-party material. Applicable rights remain with their respective holders; no third-party source text is included as part of this simulation attribution.
 
 The supplied `LOGOIAW.jpg` is included at the repository root and displayed in the header.
 
