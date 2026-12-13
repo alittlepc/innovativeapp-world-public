@@ -4,7 +4,7 @@
 
 InnovativeApp.world is a static, browser-only simulation of a 15-corridor control plane. It is **100% owned by Innovative App World LLC**. The app demonstrates illustrative payment-flow blueprints; it does not initiate, settle, custody, or transmit payments.
 
-The interface performs deterministic client-side fee, net-settlement, UTF-8 payload-size, and SHA-256 calculations from the current inputs. **Run All 15 Corridors** recalculates and displays each corridor's fee, net, payload size, gate outcome, and aggregate totals. Standard fees use `amount × 0.0033` (33 bps); the RLUSD-involved path charges zero. Fee/net calculations and payload values use up to six decimal places; the gross input is limited to cents. The receipt payload is capped at 1,024 UTF-8 bytes.
+The interface performs deterministic client-side fee, net-settlement, UTF-8 payload-size, and SHA-256 calculations from the current inputs. **Run All 15 Corridors** recalculates and displays each corridor's fee, net, payload size, gate outcome, and aggregate totals. Standard fees use `amount × 0.0033` (33 bps); the RLUSD-involved path charges zero. Fee/net calculations and payload values use up to six decimal places; the gross input is limited to cents. The simulation target accepts a syntactically valid XRPL/Xahau classic account address; the standard-fee destination remains fixed by policy. The receipt payload is capped at 1,024 UTF-8 bytes.
 
 ## Operating boundaries
 

@@ -7,9 +7,6 @@
   <meta name="description" content="A simulation-only, non-custodial 15-corridor control plane by Innovative App World LLC.">
   <title>InnovativeApp.world | Corridor Control Plane</title>
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -324,9 +321,10 @@
               <div class="field"><label for="asset">Settlement asset</label><select id="asset"><option>XRP</option><option>RLUSD</option><option>Other</option></select></div>
             </div>
             <div class="field"><label for="reference">Synthetic reference</label><input id="reference" type="text" value="DEMO-SRC-001" maxlength="64" autocomplete="off"></div>
+            <div class="field"><label for="destination-account">Destination account (simulation target)</label><input id="destination-account" type="text" value="raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c" maxlength="64" autocomplete="off"></div>
             <div class="field"><label class="check-label"><input id="rlusd-involved" type="checkbox"><span>RLUSD is involved in this transfer or exchange</span></label></div>
-            <div class="field"><label for="fee-destination">Standard-fee destination</label><input id="fee-destination" type="text" value="raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c" readonly></div>
-            <div class="field-help">Use synthetic, non-identifying references only. The reference is SHA-256 hashed in your browser and never added raw to the memo.</div>
+            <div class="field"><label for="fee-destination">Standard-fee destination (fixed policy)</label><input id="fee-destination" type="text" value="raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c" readonly></div>
+            <div class="field-help">Use synthetic, non-identifying references only. The reference is SHA-256 hashed in your browser and never added raw to the memo. The target account is a public address, not personal data.</div>
             <div class="button-row" style="margin-top:13px"><button class="btn btn-primary" type="button" id="inspect">Inspect</button><button class="btn" type="button" id="clear-preview">Reset preview</button></div>
           </div>
         </section>
@@ -426,6 +424,7 @@
 
   <script>
     "use strict";
+    try {
     const FEE_DESTINATION = "raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c";
     // Replace this placeholder with the lowercase SHA-256 hex digest of your owner passphrase before configuring a real testnet integration.
     const OWNER_PASSPHRASE_SHA256 = "REPLACE_WITH_SHA256_OF_OWNER_PASSPHRASE";
@@ -455,6 +454,7 @@
     const amountInput = document.getElementById("amount");
     const assetInput = document.getElementById("asset");
     const referenceInput = document.getElementById("reference");
+    const destinationInput = document.getElementById("destination-account");
     const rlusdInput = document.getElementById("rlusd-involved");
     const toast = document.getElementById("toast");
 
@@ -471,13 +471,15 @@
     function getInputValues() {
       const amount = Number(amountInput.value);
       const reference = referenceInput.value.trim();
+      const destination = destinationInput.value.trim();
       const errors = [];
       if (!Number.isFinite(amount) || amount <= 0) errors.push("Enter an amount greater than zero.");
       if (amount > 999999999) errors.push("Amount exceeds the supported simulation limit.");
       if (Number.isFinite(amount) && Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8) errors.push("Enter an amount with no more than two decimal places.");
       if (!reference || reference.length > 64) errors.push("Enter a synthetic reference of 1–64 characters.");
       if (/[\u0000-\u001f\u007f]/.test(reference)) errors.push("Synthetic reference cannot contain control characters.");
-      return {amount, reference, asset: assetInput.value, rlusdInvolved: assetInput.value === "RLUSD" || rlusdInput.checked, feeBps: assetInput.value === "RLUSD" || rlusdInput.checked ? 0 : 33, errors};
+      if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(destination)) errors.push("Enter a syntactically valid XRPL/Xahau classic account address.");
+      return {amount, reference, destination, asset: assetInput.value, rlusdInvolved: assetInput.value === "RLUSD" || rlusdInput.checked, feeBps: assetInput.value === "RLUSD" || rlusdInput.checked ? 0 : 33, errors};
     }
 
     function calculateAmounts(amount, feeBps) {
@@ -496,6 +498,15 @@
       isAdminUnlocked = Boolean(unlocked);
       document.getElementById("live-controls").hidden = !isAdminUnlocked;
       document.getElementById("admin-unlock").textContent = isAdminUnlocked ? "🔓 Admin" : "🔒 Admin";
+    }
+
+    function runSafely(action, label) {
+      return () => {
+        Promise.resolve().then(action).catch(error => {
+          showToast(`${label}: ${error.message}`);
+          document.getElementById("gate-message").textContent = `${label}: ${error.message}`;
+        });
+      };
     }
 
     async function sha256Hex(value) {
@@ -571,6 +582,7 @@
         sequence: corridor.id,
         amount_usd: Number(inputs.amount.toFixed(2)),
         asset: inputs.asset,
+        target_destination: inputs.destination,
         rlusd_involved: inputs.rlusdInvolved,
         fee_bps: amounts.feeBps,
         fee_rate_percent: amounts.feePercent.toFixed(2),
@@ -790,6 +802,7 @@
         `Fee: ${receipt.feePercent.toFixed(2)}% (${receipt.feeBps} bps) · ${formatExactMoney(receipt.fee)}`,
         `Net settlement: ${formatExactMoney(receipt.net)}`,
         `Memo: ${receipt.byteLength} UTF-8 bytes · ${receipt.remainingBytes} bytes remaining (maximum 1,024)`,
+        `Target destination: ${receipt.payload.target_destination}`,
         `Fee destination: ${receipt.feeBps === 0 ? "None (RLUSD zero-fee path)" : FEE_DESTINATION}`,
         `SHA-256: ${receipt.proofHash}`,
         "No network transaction was sent."
@@ -797,16 +810,25 @@
     }
 
     async function copyText(value, label) {
-      if (!navigator.clipboard?.writeText) {
-        showToast("Clipboard access is unavailable in this browser. Use the displayed receipt or download the .txt export.");
-        return;
-      }
       try {
-        await navigator.clipboard.writeText(value);
-        showToast(`${label} copied.`);
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+          showToast(`${label} copied.`);
+          return;
+        }
       } catch (error) {
-        showToast(`Could not copy ${label}: ${error.message}`);
+        showToast(`Clipboard permission was unavailable; trying browser copy fallback (${error.message}).`);
       }
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.append(textarea);
+      textarea.select();
+      const copied = typeof document.execCommand === "function" && document.execCommand("copy");
+      textarea.remove();
+      showToast(copied ? `${label} copied.` : `Could not copy ${label}. Select the displayed receipt text and copy it manually.`);
     }
 
     document.querySelectorAll(".nav-tab").forEach(tab => tab.addEventListener("click", () => {
@@ -814,8 +836,8 @@
       document.querySelectorAll(".control-view, .module-view").forEach(view => { view.hidden = view.id !== `view-${tab.dataset.view}`; });
     }));
     filter.addEventListener("change", renderRows);
-    document.getElementById("inspect").addEventListener("click", inspectSelected);
-    document.getElementById("run-all").addEventListener("click", async () => {
+    document.getElementById("inspect").addEventListener("click", runSafely(inspectSelected, "Inspect failed"));
+    document.getElementById("run-all").addEventListener("click", runSafely(async () => {
       await refreshMath();
       const passing = state.results.filter(result => result.compliant).length;
       const failing = state.results.length - passing;
@@ -824,7 +846,7 @@
       state.inspected = Boolean(selected && selected.compliant);
       if (state.inspected) renderReceipt(selected);
       showToast(`Run All complete: ${passing} pass, ${failing} fail across 15 corridors. No transactions were sent.`);
-    });
+    }, "Run All failed"));
     document.getElementById("clear-preview").addEventListener("click", () => {
       state.inspected = false;
       state.receipt = null;
@@ -832,22 +854,29 @@
       document.getElementById("batch-caption").textContent = "Live totals for the current inputs across all corridor blueprints.";
       refreshMath();
     });
-    amountInput.addEventListener("input", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
-    referenceInput.addEventListener("input", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
-    assetInput.addEventListener("change", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
-    rlusdInput.addEventListener("change", () => { state.inspected = Boolean(state.receipt); refreshMath(); });
-    document.getElementById("copy-summary").addEventListener("click", () => copyText(receiptSummary(), "Summary"));
-    document.getElementById("copy-json").addEventListener("click", () => copyText(state.receipt?.json ?? "", "JSON"));
-    document.getElementById("export-txt").addEventListener("click", () => {
+    const updateLiveMath = () => {
+      state.inspected = Boolean(state.receipt);
+      return refreshMath();
+    };
+    for (const eventName of ["input", "change"]) {
+      amountInput.addEventListener(eventName, runSafely(updateLiveMath, "Calculation failed"));
+      destinationInput.addEventListener(eventName, runSafely(updateLiveMath, "Calculation failed"));
+      referenceInput.addEventListener(eventName, runSafely(updateLiveMath, "Calculation failed"));
+      assetInput.addEventListener(eventName, runSafely(updateLiveMath, "Calculation failed"));
+      rlusdInput.addEventListener(eventName, runSafely(updateLiveMath, "Calculation failed"));
+    }
+    document.getElementById("copy-summary").addEventListener("click", runSafely(() => copyText(receiptSummary(), "Summary"), "Copy Summary failed"));
+    document.getElementById("copy-json").addEventListener("click", runSafely(() => copyText(state.receipt?.json ?? "", "JSON"), "Copy JSON failed"));
+    document.getElementById("export-txt").addEventListener("click", runSafely(() => {
       const content = `${receiptSummary()}\n\nPayload JSON:\n${state.receipt.json}\n`;
       const url = URL.createObjectURL(new Blob([content], {type: "text/plain;charset=utf-8"}));
       const link = document.createElement("a");
       link.href = url;
       link.download = `iaw-simulation-receipt-corridor-${state.receipt.corridorId}.txt`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast("Simulation receipt exported as .txt.");
-    });
+    }, "Export failed"));
     document.getElementById("testnet-toggle").addEventListener("change", event => {
       document.getElementById("broadcast-testnet").disabled = !event.target.checked;
     });
@@ -857,39 +886,56 @@
     });
 
     async function requestAdminUnlock() {
-      if (isAdminUnlocked) {
-        sessionStorage.removeItem(STORAGE_KEY);
+      try {
+        if (isAdminUnlocked) {
+          sessionStorage.removeItem(STORAGE_KEY);
+          setAdminUnlocked(false);
+          showToast("Admin controls hidden for this tab.");
+          return;
+        }
+        if (OWNER_PASSPHRASE_SHA256 === "REPLACE_WITH_SHA256_OF_OWNER_PASSPHRASE") {
+          showToast("Admin unlock is disabled. Replace the placeholder SHA-256 hash in index.html first.");
+          return;
+        }
+        const passphrase = window.prompt("Owner passphrase");
+        if (passphrase === null) return;
+        const candidate = await sha256Hex(passphrase);
+        if (candidate !== OWNER_PASSPHRASE_SHA256.toLowerCase()) {
+          showToast("Admin unlock failed: passphrase hash did not match.");
+          return;
+        }
+        sessionStorage.setItem(STORAGE_KEY, "1");
+        setAdminUnlocked(true);
+        showToast("Admin controls revealed for this tab only. No transaction integration is configured.");
+      } catch (error) {
         setAdminUnlocked(false);
-        showToast("Admin controls hidden for this tab.");
-        return;
+        showToast(`Admin unlock unavailable: ${error.message}`);
       }
-      if (OWNER_PASSPHRASE_SHA256 === "REPLACE_WITH_SHA256_OF_OWNER_PASSPHRASE") {
-        showToast("Admin unlock is disabled. Replace the placeholder SHA-256 hash in index.html first.");
-        return;
-      }
-      const passphrase = window.prompt("Owner passphrase");
-      if (passphrase === null) return;
-      const candidate = await sha256Hex(passphrase);
-      if (candidate !== OWNER_PASSPHRASE_SHA256.toLowerCase()) {
-        showToast("Admin unlock failed: passphrase hash did not match.");
-        return;
-      }
-      sessionStorage.setItem(STORAGE_KEY, "1");
-      setAdminUnlocked(true);
-      showToast("Admin controls revealed for this tab only. No transaction integration is configured.");
     }
-    document.getElementById("admin-unlock").addEventListener("click", requestAdminUnlock);
+    document.getElementById("admin-unlock").addEventListener("click", runSafely(requestAdminUnlock, "Admin unlock failed"));
     document.addEventListener("keydown", event => {
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
-        requestAdminUnlock();
+        runSafely(requestAdminUnlock, "Admin unlock failed")();
       }
     });
 
     document.getElementById("fee-destination").value = FEE_DESTINATION;
-    setAdminUnlocked(sessionStorage.getItem(STORAGE_KEY) === "1");
+    let adminStored = false;
+    try {
+      adminStored = sessionStorage.getItem(STORAGE_KEY) === "1";
+    } catch (error) {
+      showToast(`Admin session storage unavailable: ${error.message}`);
+    }
+    setAdminUnlocked(adminStored);
     selectCorridor(1);
-    refreshMath();
+    runSafely(refreshMath, "Initial calculation failed")();
+    } catch (error) {
+      const notice = document.getElementById("toast") || document.body.appendChild(document.createElement("div"));
+      notice.textContent = `Simulation initialization failed: ${error.message}`;
+      notice.hidden = false;
+      console.error("Simulation initialization failed", error);
+    }
   </script>
 </body>
 </html>
