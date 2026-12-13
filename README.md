@@ -13,12 +13,12 @@ The interface performs deterministic client-side fee, net-settlement, UTF-8 payl
 - **Illustrative Reference Blueprints:** banking and retail corridor names are examples only, not claims of partnerships, live routes, or availability.
 - **Privacy and payloads:** on-ledger `ITL/ANCHOR` memo examples contain no raw PII and are limited to **at most 1,024 UTF-8 bytes**. The demo hashes an opaque, synthetic reference in the browser with Web Crypto SHA-256; it does not put the reference itself in the payload.
 - **Fees:** **0.00% (0 bps)** whenever RLUSD is involved or exchanged for RLUSD; otherwise the standard baseline is **0.33% (33 bps)**, routed to `raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c`. The demo never applies a 0.75% fee.
-- **Admin-only testnet UI:** testnet controls are hidden by default. Unlocking the UI does not enable a transaction: no signing or broadcast adapter is present. Replace the placeholder SHA-256 passphrase hash in `index.html` before configuring any testnet integration. The unlock stores only `iaw_admin_unlocked = "1"` in the current tab's `sessionStorage`.
+- **Admin-only testnet UI:** testnet controls are hidden by default. Unlocking the UI does not enable a transaction: no signing or broadcast adapter is present. Replace the placeholder SHA-256 passphrase hash in `app.js` before configuring any testnet integration. The unlock stores only `iaw_admin_unlocked = "1"` in the current tab's `sessionStorage`.
 - **Genders Law & Legacy:** named in the interface for contextual reference only. The project claims no affiliation, endorsement, license, ownership, or right to reproduce third-party material. Applicable rights remain with their respective holders; no third-party source text is included as part of this simulation attribution.
 
 ## Brand system
 
-The root `LOGOIAW.jpg` is used in the linked header, hero identity card, footer badge, and browser favicon. Content images use their natural aspect ratio with `object-fit: contain`; the header and footer show a compact `IAW` fallback if the image cannot load. The interface palette follows the logo's midnight navy (`#0B1F3A`, `#0F2744`), ocean blue (`#0284C7`), electric cyan (`#00E5FF`), crisp white/slate surfaces, and emerald/amber/red policy states. Inter and JetBrains Mono are requested from Google Fonts with system-font fallbacks for offline use.
+The root `LOGOIAW.jpg` is used in the linked header, hero identity card, footer badge, and browser favicon. Content images use their natural aspect ratio with `object-fit: contain`; the header and footer show a compact `IAW` fallback if the image cannot load. The interface palette follows the logo's midnight navy (`#0B1F3A`, `#0F2744`), ocean blue (`#0284C7`), electric cyan (`#00E5FF`), crisp white/slate surfaces, and emerald/amber/red policy states. Inter and JetBrains Mono lead the font stacks where installed, with system monospace/sans-serif fallbacks; no remote font request is required.
 
 ## Run locally
 
