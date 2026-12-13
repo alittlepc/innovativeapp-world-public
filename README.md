@@ -16,11 +16,13 @@ The interface performs deterministic client-side fee, net-settlement, UTF-8 payl
 - **Admin-only testnet UI:** testnet controls are hidden by default. Unlocking the UI does not enable a transaction: no signing or broadcast adapter is present. Replace the placeholder SHA-256 passphrase hash in `index.html` before configuring any testnet integration. The unlock stores only `iaw_admin_unlocked = "1"` in the current tab's `sessionStorage`.
 - **Genders Law & Legacy:** named in the interface for contextual reference only. The project claims no affiliation, endorsement, license, ownership, or right to reproduce third-party material. Applicable rights remain with their respective holders; no third-party source text is included as part of this simulation attribution.
 
-The supplied `LOGOIAW.jpg` is included at the repository root and displayed in the header.
+## Brand system
+
+The root `LOGOIAW.jpg` is used in the linked header, hero identity card, footer badge, and browser favicon. Content images use their natural aspect ratio with `object-fit: contain`; the header and footer show a compact `IAW` fallback if the image cannot load. The interface palette follows the logo's midnight navy (`#0B1F3A`, `#0F2744`), ocean blue (`#0284C7`), electric cyan (`#00E5FF`), crisp white/slate surfaces, and emerald/amber/red policy states. Inter and JetBrains Mono are requested from Google Fonts with system-font fallbacks for offline use.
 
 ## Run locally
 
-Open `index.html` in a modern browser. Web Crypto SHA-256 requires a secure context; GitHub Pages supplies HTTPS. No build step or external runtime dependency is required. Google Fonts are optional visual enhancements; the page falls back to system fonts.
+Open `index.html` in a modern browser. Web Crypto SHA-256 requires a secure context; GitHub Pages supplies HTTPS. No build step or JavaScript runtime dependency is required.
 
 ## Deployment checklist
 
