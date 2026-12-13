@@ -109,6 +109,20 @@
     .message { min-height: 20px; margin-top: 10px; color: var(--red); font-size: 12px; line-height: 1.5; }
     .guardrail { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--slate); background: var(--paper); font-size: 11px; line-height: 1.6; }
     .module-stack { display: grid; gap: 16px; margin-top: 18px; }
+    .scenario-section { margin: 18px 0; }
+    .scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .scenario-card { display: flex; min-width: 0; flex-direction: column; padding: 15px; border: 1px solid var(--line); border-top: 4px solid var(--ocean); border-radius: 12px; background: var(--white); box-shadow: 0 5px 22px rgb(11 31 58 / 5%); }
+    .scenario-card:nth-child(2) { border-top-color: var(--cyan); }
+    .scenario-card:nth-child(3) { border-top-color: var(--navy-light); }
+    .scenario-card h2 { font-size: 15px; line-height: 1.4; }
+    .scenario-card p { margin: 8px 0; color: var(--slate); font-size: 12px; line-height: 1.55; }
+    .scenario-card .button { min-height: 44px; margin-top: auto; }
+    .scenario-card .agent-tip { min-height: 78px; padding: 10px; border-radius: 8px; color: var(--navy-light); background: #F0FDFF; font-size: 11px; line-height: 1.55; }
+    .scenario-card .agent-tip strong { color: var(--ocean); }
+    .scenario-status { min-height: 20px; margin-top: 10px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .market-controls input { flex: 1 1 160px; min-width: 0; width: auto; }
+    .path-item, .market-item { min-width: 0; flex-wrap: wrap; }
+    .path-label { min-width: 0; overflow-wrap: anywhere; }
     .module-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .stepbar { margin: 12px 0 16px; padding: 11px 13px; border-left: 4px solid var(--ocean); border-radius: 8px; background: #EFF6FF; color: var(--navy-light); }
     .stepbar strong { display: block; margin-bottom: 5px; font-size: 11px; }
@@ -158,6 +172,7 @@
       .owner { align-self: flex-start; }
       .layout { grid-template-columns: 1fr; }
       .assistant-grid, .form-grid { grid-template-columns: 1fr; }
+      .scenario-grid { grid-template-columns: 1fr; }
       .brand-card { align-items: flex-start; flex-direction: column; }
       .brand-card img, .brand-card .logo-fallback { width: min(100%, 340px); }
       footer { flex-direction: column; }
@@ -206,6 +221,34 @@
     </section>
 
     <div class="notice"><strong>SIMULATION DEMO ONLY — NOT LIVE MAINNET SETTLEMENT.</strong> The site is independent and non-custodial; it never holds private keys or funds. Use synthetic, non-identifying payload text only. Nothing entered here is transmitted or stored.</div>
+
+    <section class="scenario-section" aria-labelledby="scenario-title">
+      <div class="module-heading">
+        <div><h2 id="scenario-title">Persona &amp; Use-Case Simulator</h2><p class="panel-intro">Choose an illustrative lens to configure the local calculator, rule tags, workflow path, certificate, and metadata preview.</p></div>
+      </div>
+      <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Tap a scenario card to load its synthetic inputs and workflow settings.</li><li>Review the fee, compliance flags, byte checks, and generated previews.</li><li>Use the inline agent tip for context; none of these examples represent a partnership or live transaction.</li></ol></div>
+      <div class="scenario-grid">
+        <article class="scenario-card">
+          <h2>Standard Chartered / Institutional Legal &amp; Compliance Lens</h2>
+          <p>Illustrative institution-style tokenized-collateral workflow with MiCA, UAE, and US/SEC &amp; Clarity rule tags. No affiliation or endorsement is implied.</p>
+          <div class="agent-tip"><strong>AI Agent tip:</strong> Tags are simulation flags—not legal advice. Check synthetic payload text for common PII patterns and keep metadata at or below 1,024 UTF-8 bytes.</div>
+          <button class="button" type="button" data-scenario="institutional">Load institutional lens</button>
+        </article>
+        <article class="scenario-card">
+          <h2>XRPL / Xahau &amp; DAO Modular Rail Lens</h2>
+          <p>Build a modular path with the locked IAW ITL™ start, layer the base and creator fees, then create a certificate, MPT preview, and local marketplace fact.</p>
+          <div class="agent-tip"><strong>AI Agent tip:</strong> Drag path blocks or use arrows. The standard path adds 0.33% base plus the disclosed creator fee; RLUSD-involved paths waive both.</div>
+          <button class="button" type="button" data-scenario="modular">Load modular rail lens</button>
+        </article>
+        <article class="scenario-card">
+          <h2>RippleX / Institutional Liquidity &amp; RLUSD Lens</h2>
+          <p>Compare the RLUSD 0.00% path with the standard 0.33% fee routed to the IAW destination, then preview MPT flags, scale, metadata, and the live SVG chart.</p>
+          <div class="agent-tip"><strong>AI Agent tip:</strong> RLUSD involvement sets both fee layers to zero. The MPT preview is illustrative only; issuance flags, scale, and metadata are not submitted.</div>
+          <button class="button" type="button" data-scenario="liquidity">Load liquidity lens</button>
+        </article>
+      </div>
+      <div class="scenario-status" id="scenario-status" role="status" aria-live="polite"></div>
+    </section>
 
     <div class="layout">
       <section class="panel" aria-labelledby="inputs-title">
@@ -408,6 +451,7 @@
       <section class="panel" id="itl-module" aria-labelledby="itl-title">
         <div class="module-heading"><div><h2 id="itl-title">ITL™ Certificate &amp; MPT Builder</h2><p class="panel-intro">Create a local certificate fingerprint and preview a compact simulated MPTokenIssuanceCreate metadata payload.</p></div><button class="agent-action" type="button" data-ask-agent="itl">Ask AI Agent about ITL and MPT</button></div>
         <div class="stepbar"><strong>How to Use This Step</strong><ol><li>Arrange the path and select compliance flags above.</li><li>Issue the ITL™ Workflow Certificate to fingerprint those choices.</li><li>Build and inspect the simulated MPT payload; metadata must stay at or below 1,024 UTF-8 bytes.</li><li>Publish a local marketplace fact only after reviewing the previews.</li></ol></div>
+        <div class="field"><label for="mpt-scale">Simulated MPT asset scale (0–15)</label><input id="mpt-scale" type="number" min="0" max="15" step="1" value="0"><p class="help">Preview field only; it is not broadcast or validated against a live ledger.</p></div>
         <div class="inline-actions"><button class="button" type="button" id="issue-certificate">Issue ITL™ Workflow Certificate</button><button class="secondary-button" type="button" id="build-mpt">Build MPT payload preview</button></div>
         <div class="result-grid">
           <div class="result-card"><div class="result-label">Certificate fingerprint</div><div class="result-value mono hash" id="certificate-hash">Not issued</div></div>
@@ -992,11 +1036,14 @@
         const profile = readProfile();
         const fee = validCreatorFee();
         const mode = currentMode();
+        const scale = Number($("mpt-scale").value);
+        if (!Number.isInteger(scale) || scale < 0 || scale > 15) throw new Error("MPT scale must be a whole number from 0 to 15.");
         const metadata = {
           itl_certificate_sha256: state.certificate.fingerprint,
           compliance_flags: selectedCompliance(),
           path_blocks: state.path.map(block => block.id),
           profile_id: profile.profile_id,
+          asset_scale: scale,
           creator_usage_fee_percent: mode === "rlusd" ? 0 : fee,
           simulation_only: true,
           no_raw_pii: true
@@ -1006,6 +1053,7 @@
         const simulatedTx = {
           TransactionType: "MPTokenIssuanceCreate",
           Flags: 0,
+          AssetScale: scale,
           TransferFee: mode === "rlusd" ? 0 : 33,
           Metadata: metadataText,
           SimulationOnly: true
@@ -1314,12 +1362,71 @@
       function setupAdminLock() {
         $("live-controls").hidden = !isAdminUnlocked;
       }
+      function setupScenarios() {
+        const scenarios = {
+          institutional: {
+            mode: "standard",
+            scale: 0,
+            path: ["source", "screening", "settlement", "attestation"],
+            flags: ["EU_MiCA","UAE_VARA","UAE_DFSA","UAE_CBUAE","UAE_CMA","US_SEC_TRANSFER","US_CLARITY_ELIGIBILITY","US_RECORDKEEPING"],
+            custom: "Institutional collateral review",
+            payload: "Simulation: tokenized collateral workflow; synthetic data only; no personal information.",
+            publish: false
+          },
+          modular: {
+            mode: "standard",
+            scale: 0,
+            path: ["source", "liquidity", "screening", "settlement", "attestation"],
+            flags: ["EU_MiCA"],
+            custom: "DAO governance review",
+            payload: "Simulation: modular DAO rail; synthetic workflow reference only; no personal data.",
+            publish: true
+          },
+          liquidity: {
+            mode: "rlusd",
+            scale: 6,
+            path: ["source", "liquidity", "settlement", "attestation"],
+            flags: [],
+            custom: "",
+            payload: "Simulation: institutional liquidity and RLUSD path; synthetic reference only.",
+            publish: false
+          }
+        };
+        document.querySelectorAll("[data-scenario]").forEach(button => {
+          button.addEventListener("click", guarded("scenario-status", async () => {
+            const config = scenarios[button.dataset.scenario];
+            if (!config) throw new Error("Unknown simulation lens.");
+            $("asset-mode").value = config.mode;
+            $("asset-mode").dispatchEvent(new Event("input", {bubbles: true}));
+            $("creator-fee").value = "0.50";
+            $("mpt-scale").value = String(config.scale);
+            $("payload").value = config.payload;
+            $("payload").dispatchEvent(new Event("input", {bubbles: true}));
+            $("profile-ledger").value = button.dataset.scenario === "modular" ? "Xahau" : "XRPL";
+            for (const flag of document.querySelectorAll(".compliance-flag")) flag.checked = config.flags.includes(flag.value);
+            $("custom-jurisdiction").value = config.custom;
+            state.path = [{id: "iaw", locked: true}, ...config.path.map(id => ({id}))];
+            state.certificate = null;
+            state.mpt = null;
+            renderPath();
+            renderCompliance();
+            updateFeeSummary();
+            if ($("payload-policy").textContent !== "Compliant") throw new Error("Scenario payload did not pass the local size/PII checks.");
+            await issueCertificate();
+            if (!buildMpt()) throw new Error("Scenario MPT metadata did not fit the byte limit.");
+            if (config.publish) $("market-publish").click();
+            const name = button.closest(".scenario-card").querySelector("h2").textContent;
+            setStatus("scenario-status", `${name} loaded. Fee, payload, certificate, and MPT previews are local simulations.`);
+            $("itl-module").scrollIntoView({behavior: "smooth", block: "start"});
+          }));
+        });
+      }
 
       const modules = [
         ["calculator", setupCore], ["payload", setupPayload], ["assistant", setupAssistant],
         ["presets", setupPresets], ["profile", setupProfile], ["custom rail", setupRail],
         ["compliance", setupCompliance], ["ITL/MPT", setupItl], ["marketplace", setupMarketplace],
-        ["admin lock", setupAdminLock]
+        ["admin lock", setupAdminLock], ["scenario", setupScenarios]
       ];
       for (const [name, initialize] of modules) {
         try { const result = initialize(); if (result && typeof result.then === "function") result.catch(error => console.error(`${name} initialization failed.`, error)); }
