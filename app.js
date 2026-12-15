@@ -2,6 +2,7 @@
   const MAX_BYTES = 1024;
   const STD_RATE = 0.0033;
   const ROUTER_ADDR = "raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c";
+  const CONTACT_EMAIL = "admin@innovativeapp.world";
 
   const PRESETS = {
     treasury: {
@@ -164,11 +165,18 @@
     kpiGross: $("kpiGross"),
     kpiBatchCount: $("kpiBatchCount"),
     kpiFees: $("kpiFees"),
-    kpiEffRate: $("kpiEffRate"),
     kpiSavings: $("kpiSavings"),
     kpiAnnualized: $("kpiAnnualized"),
     kpiNet: $("kpiNet"),
     kpiBlocked: $("kpiBlocked"),
+    directMailLink: $("directMailLink"),
+    toggleInquiryBtn: $("toggleInquiryBtn"),
+    inquiryPanel: $("inquiryPanel"),
+    senderName: $("senderName"),
+    senderTopic: $("senderTopic"),
+    senderNotes: $("senderNotes"),
+    launchComposedMailBtn: $("launchComposedMailBtn"),
+    copyComposedMsgBtn: $("copyComposedMsgBtn"),
     copyMailBtn: $("copyMailBtn"),
     mailStatus: $("mailStatus"),
     presetBtns: Array.from(document.querySelectorAll(".preset-btn"))
@@ -192,6 +200,14 @@
 
   function byteLen(str) {
     return new TextEncoder().encode(str || "").length;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   async function sha256Hex(text) {
@@ -230,22 +246,7 @@
     const cleared = g1 && g2 && g3 && g4;
     const net = cleared ? roundCents(gross - activeFee) : 0;
 
-    return {
-      amt,
-      cnt,
-      gross,
-      stdFee,
-      rlusdFee: 0,
-      activeFee,
-      rlusdSavings,
-      net,
-      bytes,
-      g1,
-      g2,
-      g3,
-      g4,
-      cleared
-    };
+    return { amt, cnt, gross, stdFee, activeFee, rlusdSavings, net, bytes, g1, g2, g3, g4, cleared };
   }
 
   function renderByteMeter(bytes) {
@@ -261,7 +262,7 @@
 
   function renderBatchTable() {
     if (!batchRows.length) {
-      ui.trancheBody.innerHTML = `<tr><td colspan="9" style="color: var(--muted); text-align: center; padding: 14px;">No tranches in batch. Click "+ Add to Batch Table" or load a preset.</td></tr>`;
+      ui.trancheBody.innerHTML = `<tr><td colspan="9" style="color: var(--muted); text-align: center; padding: 14px;">No tranches in batch. Tap "+ Add to Batch Table" or load a preset.</td></tr>`;
     } else {
       ui.trancheBody.innerHTML = batchRows
         .map((row, idx) => {
@@ -311,14 +312,6 @@
     ui.kpiAnnualized.textContent = `12x Annual Savings: ${usd(roundCents(savings * 12))}`;
     ui.kpiNet.textContent = usd(totalNet);
     ui.kpiBlocked.textContent = `Blocked volume: ${usd(totalBlocked)}`;
-  }
-
-  function escapeHtml(s) {
-    return String(s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
   }
 
   async function recalculateAll() {
@@ -454,8 +447,55 @@
     ui.partyTier.value = p.partyTier;
     ui.jurSelect.value = p.jurisdiction;
     ui.metaBox.value = p.metadata;
-    batchRows = p.batch.map((r) => ({ ...r, id: `${r.id}-${Date.now()}` }));
+    batchRows = p.batch.map((r, i) => ({ ...r, id: `${r.id}-${i}-${Date.now()}` }));
     recalculateAll();
+  }
+
+  function buildInquiryPayload() {
+    const who = (ui.senderName.value || "").trim();
+    const topic = (ui.senderTopic.value || "IAW Rail / Testnet Demo Inquiry").trim();
+    const notes = (ui.senderNotes.value || "").trim();
+    const certId = currentCert && currentCert.sha256Digest ? currentCert.sha256Digest.slice(0, 16) : "n/a";
+    const subject = `${topic}${who ? ` — ${who}` : ""}`;
+    const bodyLines = [
+      "Hi Derek,",
+      "",
+      `I am reaching out regarding: ${topic}.`,
+      who ? `From: ${who}` : "",
+      `Simulation Proof Ref: ${certId} (https://innovativeapp.world)`,
+      notes ? `\nNotes:\n${notes}` : "",
+      "",
+      "Best regards,"
+    ].filter(Boolean);
+    return { subject, body: bodyLines.join("\n") };
+  }
+
+  async function copyToClipboard(text, statusMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ui.mailStatus.textContent = statusMsg;
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ui.mailStatus.textContent = ok ? statusMsg : `Email: ${CONTACT_EMAIL}`;
+      return ok;
+    } catch {
+      ui.mailStatus.textContent = `Email: ${CONTACT_EMAIL}`;
+      return false;
+    }
   }
 
   ui.presetBtns.forEach((btn) => {
@@ -509,12 +549,10 @@
 
   ui.copyJsonBtn.addEventListener("click", async () => {
     if (!currentCert) return;
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(currentCert, null, 2));
-      ui.copyJsonBtn.textContent = "Copied JSON!";
+    const ok = await copyToClipboard(JSON.stringify(currentCert, null, 2), "Copied JSON audit proof.");
+    if (ok) {
+      ui.copyJsonBtn.textContent = "Copied!";
       setTimeout(() => (ui.copyJsonBtn.textContent = "Copy JSON Proof"), 1500);
-    } catch {
-      ui.copyJsonBtn.textContent = "Copy Failed";
     }
   });
 
@@ -525,18 +563,36 @@
     const a = document.createElement("a");
     a.href = url;
     a.download = `iaw-rail-calc-certificate-${Date.now()}.json`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   });
 
-  ui.copyMailBtn.addEventListener("click", async () => {
-    const addr = "admin@innovativeapp.world";
-    try {
-      await navigator.clipboard.writeText(addr);
-      ui.mailStatus.textContent = `Copied ${addr}`;
-    } catch {
-      ui.mailStatus.textContent = addr;
-    }
+  ui.directMailLink.addEventListener("click", () => {
+    ui.mailStatus.textContent = `Opening mail client for ${CONTACT_EMAIL}... (Use Quick Inquiry Composer if no mail app opens.)`;
+  });
+
+  ui.toggleInquiryBtn.addEventListener("click", () => {
+    const isOpen = ui.inquiryPanel.classList.toggle("open");
+    ui.toggleInquiryBtn.textContent = isOpen ? "Hide Inquiry Composer" : "Quick Inquiry Composer";
+  });
+
+  ui.copyMailBtn.addEventListener("click", () => {
+    copyToClipboard(CONTACT_EMAIL, `Copied ${CONTACT_EMAIL} to clipboard.`);
+  });
+
+  ui.launchComposedMailBtn.addEventListener("click", () => {
+    const { subject, body } = buildInquiryPayload();
+    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href;
+    ui.mailStatus.textContent = `Launched mailto for ${CONTACT_EMAIL}. If webmail didn't open, tap "Copy Full Email + To: Address".`;
+  });
+
+  ui.copyComposedMsgBtn.addEventListener("click", () => {
+    const { subject, body } = buildInquiryPayload();
+    const full = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+    copyToClipboard(full, `Copied To: ${CONTACT_EMAIL}, subject, and message.`);
   });
 
   recalculateAll();
