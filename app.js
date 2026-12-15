@@ -2,7 +2,7 @@
   const MAX_BYTES = 1024;
   const STD_RATE = 0.0033;
   const ROUTER_ADDR = "raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c";
-  const CONTACT_EMAIL = "admin@innovativeapp.world";
+  const CONTACT_EMAIL = "alittlepc@gmail.com";
 
   const PRESETS = {
     treasury: {
@@ -601,7 +601,7 @@
       ui.mailStatus.textContent = `Network or endpoint error. Email ${CONTACT_EMAIL} directly or tap Copy Email Address.`;
     } finally {
       ui.sendInquiryBtn.disabled = false;
-      ui.sendInquiryBtn.textContent = "Send Inquiry to admin@innovativeapp.world";
+      ui.sendInquiryBtn.textContent = "Send Inquiry to alittlepc@gmail.com";
     }
   });
 
