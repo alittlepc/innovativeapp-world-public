@@ -21,50 +21,68 @@
       --red: #f43f5e;
       --red-bg: rgba(244, 63, 94, 0.15);
       --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.15);
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.45;
       overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .wrap {
+      width: 100%;
       max-width: 1420px;
       margin: 0 auto;
-      padding: 18px 16px 60px;
+      padding: 12px 12px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .wrap {
+        padding: 20px 18px 64px;
+      }
     }
 
     .banner {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
       background: var(--cyan-dim);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
       font-size: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .banner {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+      }
     }
 
     .banner-left {
       color: var(--cyan);
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
     }
 
@@ -75,14 +93,22 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
+      font-size: 11px;
     }
 
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #13223d 100%);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 22px;
+        margin-bottom: 16px;
+      }
     }
 
     .brand-bar {
@@ -93,44 +119,52 @@
     }
 
     .brand-bar img {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     h1 {
       margin: 0 0 6px;
-      font-size: clamp(22px, 3vw, 34px);
-      line-height: 1.15;
+      font-size: clamp(21px, 5.2vw, 34px);
+      line-height: 1.16;
       letter-spacing: -0.02em;
     }
 
     .hero p {
       margin: 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       max-width: 920px;
     }
 
-    /* Live KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    @media (min-width: 768px) {
+      .hero p {
+        font-size: 14px;
+      }
     }
 
-    @media (max-width: 960px) {
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 540px) {
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 520px) {
+    @media (min-width: 1024px) {
       .kpi-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
       }
     }
 
@@ -138,19 +172,20 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px 14px;
+      min-width: 0;
     }
 
     .kpi-label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .kpi-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
     }
 
@@ -165,13 +200,19 @@
     .text-cyan { color: var(--cyan); }
     .text-amber { color: var(--amber); }
 
-    /* Presets */
     .presets {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .presets {
+        padding: 14px;
+        margin-bottom: 16px;
+      }
     }
 
     .presets-title {
@@ -185,28 +226,30 @@
 
     .presets-row {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
 
-    @media (max-width: 960px) {
+    @media (min-width: 560px) {
       .presets-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
     }
 
-    @media (max-width: 540px) {
+    @media (min-width: 1024px) {
       .presets-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
     .preset-btn {
+      min-height: 52px;
       background: var(--input);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       text-align: left;
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
@@ -230,18 +273,19 @@
       color: var(--muted);
     }
 
-    /* Main 3-Column Calculator Grid */
     .calc-grid {
       display: grid;
-      grid-template-columns: 1.05fr 1fr 1.15fr;
-      gap: 16px;
+      grid-template-columns: 1fr;
+      gap: 12px;
       align-items: start;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 1160px) {
+    @media (min-width: 1160px) {
       .calc-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1.05fr 1fr 1.15fr;
+        gap: 16px;
+        margin-bottom: 16px;
       }
     }
 
@@ -249,8 +293,14 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
       min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 16px;
+      }
     }
 
     .panel h2 {
@@ -259,24 +309,24 @@
     }
 
     .panel-desc {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 12px;
       color: var(--muted);
     }
 
     .field {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .field-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
     }
 
-    @media (max-width: 520px) {
+    @media (min-width: 540px) {
       .field-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
       }
     }
 
@@ -291,24 +341,28 @@
     select,
     input[type="number"],
     input[type="text"],
+    input[type="email"],
     textarea {
       width: 100%;
+      min-height: 42px;
       background: var(--input);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 9px 11px;
+      font-size: 14px;
     }
 
     input[type="range"] {
       width: 100%;
+      height: 28px;
       accent-color: var(--cyan);
-      margin-top: 5px;
+      margin-top: 4px;
+      cursor: pointer;
     }
 
     textarea {
-      min-height: 78px;
+      min-height: 82px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
@@ -316,7 +370,7 @@
 
     .meter-bar {
       width: 100%;
-      height: 7px;
+      height: 8px;
       background: #050912;
       border-radius: 999px;
       overflow: hidden;
@@ -334,20 +388,29 @@
     .meter-meta {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 11px;
       margin-top: 4px;
     }
 
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
       margin-top: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .btn-row {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     button {
       font-family: inherit;
       cursor: pointer;
+      min-height: 42px;
     }
 
     .btn-calc {
@@ -378,13 +441,12 @@
       border-color: var(--cyan);
     }
 
-    /* Comparison & Gates */
     .comp-box {
       background: var(--input);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .comp-title {
@@ -397,9 +459,20 @@
     .comp-row {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
       font-size: 12px;
-      padding: 5px 0;
+      padding: 6px 0;
       border-bottom: 1px dashed #1c2b47;
+    }
+
+    .comp-row span {
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .comp-row strong {
+      text-align: right;
     }
 
     .comp-row:last-child {
@@ -438,6 +511,7 @@
       padding: 2px 7px;
       border-radius: 999px;
       text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     .b-pass {
@@ -456,39 +530,52 @@
       color: var(--muted);
     }
 
-    /* Tranche Calculator Table */
     .tranche-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .tranche-panel {
+        padding: 16px;
+        margin-bottom: 16px;
+      }
     }
 
     .tranche-head {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
       margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .tranche-head {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
     }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table.tranches {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 720px;
+      min-width: 680px;
     }
 
     table.tranches th,
     table.tranches td {
-      padding: 8px 8px;
+      padding: 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
@@ -501,12 +588,13 @@
     }
 
     .btn-sm {
+      min-height: 36px;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: 12px;
     }
 
     .btn-sm:hover {
@@ -518,7 +606,6 @@
       color: var(--red);
     }
 
-    /* Right Output Panel */
     .verdict {
       border-radius: 10px;
       padding: 12px;
@@ -551,12 +638,19 @@
       margin-bottom: 10px;
     }
 
+    /* Contact & Working Email Workflow */
     .contact-box {
       background: linear-gradient(135deg, #0f172a 0%, #172540 100%);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px;
       margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .contact-box {
+        padding: 20px;
+      }
     }
 
     .contact-box h2 {
@@ -572,35 +666,64 @@
 
     .contact-btns {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .contact-btns {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+      }
     }
 
     .mail-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
       background: var(--green);
       color: #042f1e;
       text-decoration: none;
       font-weight: 700;
       font-size: 13px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
+      text-align: center;
     }
 
     .copy-btn {
+      min-height: 44px;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       font-weight: 600;
       font-size: 13px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .inquiry-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .inquiry-panel.open {
+      display: block;
     }
 
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 12px;
+      padding-top: 4px;
     }
   </style>
 </head>
@@ -626,7 +749,6 @@
       </p>
     </header>
 
-    <!-- Top Live Summary KPIs -->
     <section class="kpi-grid" aria-label="Live Calculator Summary">
       <div class="kpi-card">
         <div class="kpi-label">Active Batch Gross Volume</div>
@@ -641,7 +763,7 @@
       <div class="kpi-card">
         <div class="kpi-label">RLUSD vs. 0.33% Rail Savings</div>
         <div id="kpiSavings" class="kpi-val mono text-green">$0.00</div>
-        <div id="kpiAnnualized" class="kpi-sub mono">12x run-rate projection shown below</div>
+        <div id="kpiAnnualized" class="kpi-sub mono">12x Annual Savings: $0.00</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Cleared Net Settlement</div>
@@ -650,7 +772,6 @@
       </div>
     </section>
 
-    <!-- Presets -->
     <section class="presets" aria-label="Scenario Presets">
       <div class="presets-title">Load Institutional Scenario Preset</div>
       <div class="presets-row">
@@ -673,16 +794,14 @@
       </div>
     </section>
 
-    <!-- 3-Column Calculator -->
     <main class="calc-grid">
-      <!-- Col 1: Calculator Inputs -->
       <section class="panel" aria-label="Calculator Inputs">
         <h2>1. Tranche &amp; Rule Inputs</h2>
         <p class="panel-desc">Adjust any value to recalculate fees, byte limits, and gate outcomes live.</p>
 
         <div class="field">
           <label for="labelInput">Tranche / Workflow Label</label>
-          <input id="labelInput" type="text" value="Q4 Treasury Liquidity Sweep" />
+          <input id="labelInput" type="text" value="Corporate Treasury Sweep" />
         </div>
 
         <div class="field">
@@ -705,7 +824,7 @@
         </div>
 
         <div class="field">
-          <label for="amountSlider">Quick Notional Slider (Per Transfer: <span id="sliderReadout" class="mono text-cyan">$2,500,000</span>)</label>
+          <label for="amountSlider">Quick Notional Slider (<span id="sliderReadout" class="mono text-cyan">$2,500,000</span>)</label>
           <input id="amountSlider" type="range" min="10000" max="10000000" step="10000" value="2500000" />
         </div>
 
@@ -730,7 +849,7 @@
 
         <div class="field">
           <label for="metaBox">XLS-89 Metadata Payload (1,024 UTF-8 Byte Limit)</label>
-          <textarea id="metaBox">{"rail":"IAW-ITL","type":"treasury-sweep","custody":"zero","audit":"sha256"}</textarea>
+          <textarea id="metaBox">{"rail":"IAW-ITL","flow":"treasury-sweep","asset":"RLUSD","custody":"zero"}</textarea>
           <div class="meter-bar">
             <div id="byteFill" class="meter-fill"></div>
           </div>
@@ -746,10 +865,9 @@
         </div>
       </section>
 
-      <!-- Col 2: Real-Time Math Breakdown & 4 Gates -->
       <section class="panel" aria-label="Fee Comparison and Gate Evaluation">
         <h2>2. Live Fee Math &amp; 4-Gate Check</h2>
-        <p class="panel-desc">Exact single-tranche &amp; annualized math plus pre-execution gate status.</p>
+        <p class="panel-desc">Exact tranche &amp; annualized math plus pre-execution gate status.</p>
 
         <div class="comp-box">
           <div class="comp-title">Active Tranche Calculation</div>
@@ -778,7 +896,7 @@
             <strong id="calcAnnualGross" class="mono">$0.00</strong>
           </div>
           <div class="comp-row">
-            <span>12x Projected Annual Fee Savings (RLUSD vs 0.33%)</span>
+            <span>12x Annual Fee Savings</span>
             <strong id="calcAnnualSavings" class="mono text-green">$0.00</strong>
           </div>
         </div>
@@ -786,7 +904,6 @@
         <div id="gatesBox" class="gates"></div>
       </section>
 
-      <!-- Col 3: Verdict, SHA-256 Certificate & Export -->
       <section class="panel" aria-label="Execution Verdict and Audit Certificate">
         <h2>3. Conditioning Verdict &amp; Proof</h2>
         <p class="panel-desc">Deterministic settlement decision, router target, and SHA-256 audit artifact.</p>
@@ -803,7 +920,7 @@
             <strong class="mono text-green">0% (Non-Custodial)</strong>
           </div>
           <div class="comp-row">
-            <span>Standard Fee Destination</span>
+            <span>Standard Fee Router</span>
             <strong class="mono" style="font-size: 11px;">raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c</strong>
           </div>
           <div class="comp-row">
@@ -822,7 +939,6 @@
       </section>
     </main>
 
-    <!-- Multi-Tranche Batch Ledger Table -->
     <section class="tranche-panel" aria-label="Multi-Tranche Batch Calculator">
       <div class="tranche-head">
         <div>
@@ -857,7 +973,7 @@
       </div>
     </section>
 
-    <!-- Required Contact Callout -->
+    <!-- Working Contact & Testnet Demo Section -->
     <section class="contact-box" aria-label="Contact Derek Little">
       <h2>Request a Live Testnet Walkthrough or Institutional Architecture Briefing</h2>
       <p>
@@ -865,13 +981,41 @@
         collateral, or treasury operations? Contact <strong>Derek Little</strong> at
         <strong class="mono">admin@innovativeapp.world</strong> for more information or to schedule a live Testnet demo.
       </p>
+
       <div class="contact-btns">
         <a
+          id="directMailLink"
           class="mail-link"
           href="mailto:admin@innovativeapp.world?subject=IAW%20Rail%20%2F%20Testnet%20Demo%20Inquiry"
-        >Email Derek Little (admin@innovativeapp.world)</a>
-        <button type="button" id="copyMailBtn" class="copy-btn">Copy admin@innovativeapp.world</button>
-        <span id="mailStatus" class="mono text-green" style="font-size: 12px;"></span>
+        >Open Mail App (admin@innovativeapp.world)</a>
+        <button type="button" id="toggleInquiryBtn" class="copy-btn">Quick Inquiry Composer</button>
+        <button type="button" id="copyMailBtn" class="copy-btn">Copy Email Address</button>
+      </div>
+      <div id="mailStatus" class="mono text-green" style="font-size: 12px; margin-top: 8px; min-height: 18px;"></div>
+
+      <div id="inquiryPanel" class="inquiry-panel">
+        <div class="field-row">
+          <div class="field">
+            <label for="senderName">Your Name &amp; Institution</label>
+            <input id="senderName" type="text" placeholder="e.g., Jordan Vance — Institutional Treasury" />
+          </div>
+          <div class="field">
+            <label for="senderTopic">Inquiry Type</label>
+            <select id="senderTopic">
+              <option value="Live Testnet Demo Request">Live Testnet Demo Request</option>
+              <option value="Institutional Architecture Briefing">Institutional Architecture Briefing</option>
+              <option value="Tokenized RWA / Treasury Workflow Evaluation">Tokenized RWA / Treasury Workflow Evaluation</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="senderNotes">Notes / Questions for Derek Little</label>
+          <textarea id="senderNotes" placeholder="Share any questions on pre-execution conditioning, XLS-89 metadata limits, RLUSD vs. 0.33% routing, or preferred times..."></textarea>
+        </div>
+        <div class="contact-btns">
+          <button type="button" id="launchComposedMailBtn" class="btn-calc">Launch Pre-Filled Email</button>
+          <button type="button" id="copyComposedMsgBtn" class="copy-btn">Copy Full Email + To: Address</button>
+        </div>
       </div>
     </section>
 
