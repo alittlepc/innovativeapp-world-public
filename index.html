@@ -681,19 +681,17 @@
       }
     }
 
-    .mail-link {
+    .send-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
       background: var(--green);
       color: #042f1e;
-      text-decoration: none;
       font-weight: 700;
       font-size: 13px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-radius: 8px;
-      text-align: center;
       border: none;
     }
 
@@ -738,7 +736,7 @@
       <h1>Simulated Conditioning, Routing &amp; Settlement Calculator</h1>
       <p>
         Model real-time settlement economics, batch transfer volumes, RLUSD (0.00% fee) vs. Standard Rail (0.33% fee)
-        cost savings, XLS-89 metadata byte ceilings (&le; 1,024 B), and deterministic pre-execution pass/fail outcomes.
+        cost savings, XLS-89 metadata byte ceilings (less than or equal to 1,024 B), and deterministic pre-execution pass/fail outcomes.
       </p>
     </header>
 
@@ -782,7 +780,7 @@
         </button>
         <button type="button" class="preset-btn" data-preset="failclosed">
           <strong>4. Fail-Closed Violation Test</strong>
-          <span>Unverified / Restricted / &gt;1,024 B payload</span>
+          <span>Unverified / Restricted / greater than 1,024 B payload</span>
         </button>
       </div>
     </section>
@@ -974,43 +972,47 @@
         <strong class="mono">admin@innovativeapp.world</strong> for more information or to schedule a live Testnet demo.
       </p>
 
-      <div class="field-row">
-        <div class="field">
-          <label for="senderName">Your Name &amp; Institution</label>
-          <input id="senderName" type="text" placeholder="e.g., Jordan Vance — Institutional Treasury" />
-        </div>
-        <div class="field">
-          <label for="senderEmail">Your Return Email</label>
-          <input id="senderEmail" type="email" placeholder="you@institution.com" />
-        </div>
-      </div>
+      <form
+        id="inquiryForm"
+        action="https://formsubmit.co/ajax/admin@innovativeapp.world"
+        method="POST"
+      >
+        <input type="hidden" name="_subject" id="formSubject" value="IAW Rail / Testnet Demo Inquiry" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="simulation_proof" id="formProof" value="" />
 
-      <div class="field-row">
-        <div class="field">
-          <label for="senderTopic">Inquiry Type</label>
-          <select id="senderTopic">
-            <option value="Live Testnet Demo Request">Live Testnet Demo Request</option>
-            <option value="Institutional Architecture Briefing">Institutional Architecture Briefing</option>
-            <option value="Tokenized RWA / Treasury Workflow Evaluation">Tokenized RWA / Treasury Workflow Evaluation</option>
-          </select>
+        <div class="field-row">
+          <div class="field">
+            <label for="senderName">Your Name &amp; Institution</label>
+            <input id="senderName" name="name" type="text" required placeholder="e.g., Jordan Vance — Institutional Treasury" />
+          </div>
+          <div class="field">
+            <label for="senderEmail">Your Return Email</label>
+            <input id="senderEmail" name="email" type="email" required placeholder="you@institution.com" />
+          </div>
         </div>
-        <div class="field">
-          <label for="senderNotes">Notes / Questions for Derek Little</label>
-          <input id="senderNotes" type="text" placeholder="Optional details, timing, or questions..." />
-        </div>
-      </div>
 
-      <div class="contact-btns">
-        <button type="button" id="openGmailBtn" class="mail-link">Send via Gmail Web</button>
-        <button type="button" id="openOutlookBtn" class="copy-btn">Send via Outlook Web</button>
-        <a
-          id="directMailLink"
-          class="copy-btn"
-          style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;"
-          href="mailto:admin@innovativeapp.world?subject=IAW%20Rail%20%2F%20Testnet%20Demo%20Inquiry"
-        >Open Default Mail App</a>
-        <button type="button" id="copyMailBtn" class="copy-btn">Copy Email + Message</button>
-      </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="senderTopic">Inquiry Type</label>
+            <select id="senderTopic" name="topic">
+              <option value="Live Testnet Demo Request">Live Testnet Demo Request</option>
+              <option value="Institutional Architecture Briefing">Institutional Architecture Briefing</option>
+              <option value="Tokenized RWA / Treasury Workflow Evaluation">Tokenized RWA / Treasury Workflow Evaluation</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="senderNotes">Notes / Questions for Derek Little</label>
+            <input id="senderNotes" name="message" type="text" required placeholder="Share questions, timing, or workflow details..." />
+          </div>
+        </div>
+
+        <div class="contact-btns">
+          <button type="submit" id="sendInquiryBtn" class="send-btn">Send Inquiry to admin@innovativeapp.world</button>
+          <button type="button" id="copyMailBtn" class="copy-btn">Copy Email Address</button>
+        </div>
+      </form>
 
       <div id="mailStatus" class="mono text-green" style="font-size: 12px; margin-top: 10px; min-height: 18px;"></div>
     </section>
