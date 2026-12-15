@@ -694,6 +694,7 @@
       padding: 10px 14px;
       border-radius: 8px;
       text-align: center;
+      border: none;
     }
 
     .copy-btn {
@@ -709,17 +710,6 @@
 
     .copy-btn:hover {
       border-color: var(--cyan);
-    }
-
-    .inquiry-panel {
-      display: none;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .inquiry-panel.open {
-      display: block;
     }
 
     footer {
@@ -984,41 +974,45 @@
         <strong class="mono">admin@innovativeapp.world</strong> for more information or to schedule a live Testnet demo.
       </p>
 
-      <div class="contact-btns">
-        <a
-          id="directMailLink"
-          class="mail-link"
-          href="mailto:admin@innovativeapp.world?subject=IAW%20Rail%20%2F%20Testnet%20Demo%20Inquiry"
-        >Open Mail App (admin@innovativeapp.world)</a>
-        <button type="button" id="toggleInquiryBtn" class="copy-btn">Quick Inquiry Composer</button>
-        <button type="button" id="copyMailBtn" class="copy-btn">Copy Email Address</button>
+      <div class="field-row">
+        <div class="field">
+          <label for="senderName">Your Name &amp; Institution</label>
+          <input id="senderName" type="text" placeholder="e.g., Jordan Vance — Institutional Treasury" />
+        </div>
+        <div class="field">
+          <label for="senderEmail">Your Return Email</label>
+          <input id="senderEmail" type="email" placeholder="you@institution.com" />
+        </div>
       </div>
-      <div id="mailStatus" class="mono text-green" style="font-size: 12px; margin-top: 8px; min-height: 18px;"></div>
 
-      <div id="inquiryPanel" class="inquiry-panel">
-        <div class="field-row">
-          <div class="field">
-            <label for="senderName">Your Name &amp; Institution</label>
-            <input id="senderName" type="text" placeholder="e.g., Jordan Vance — Institutional Treasury" />
-          </div>
-          <div class="field">
-            <label for="senderTopic">Inquiry Type</label>
-            <select id="senderTopic">
-              <option value="Live Testnet Demo Request">Live Testnet Demo Request</option>
-              <option value="Institutional Architecture Briefing">Institutional Architecture Briefing</option>
-              <option value="Tokenized RWA / Treasury Workflow Evaluation">Tokenized RWA / Treasury Workflow Evaluation</option>
-            </select>
-          </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="senderTopic">Inquiry Type</label>
+          <select id="senderTopic">
+            <option value="Live Testnet Demo Request">Live Testnet Demo Request</option>
+            <option value="Institutional Architecture Briefing">Institutional Architecture Briefing</option>
+            <option value="Tokenized RWA / Treasury Workflow Evaluation">Tokenized RWA / Treasury Workflow Evaluation</option>
+          </select>
         </div>
         <div class="field">
           <label for="senderNotes">Notes / Questions for Derek Little</label>
-          <textarea id="senderNotes" placeholder="Share any questions on pre-execution conditioning, XLS-89 metadata limits, RLUSD vs. 0.33% routing, or preferred times..."></textarea>
-        </div>
-        <div class="contact-btns">
-          <button type="button" id="launchComposedMailBtn" class="btn-calc">Launch Pre-Filled Email</button>
-          <button type="button" id="copyComposedMsgBtn" class="copy-btn">Copy Full Email + To: Address</button>
+          <input id="senderNotes" type="text" placeholder="Optional details, timing, or questions..." />
         </div>
       </div>
+
+      <div class="contact-btns">
+        <button type="button" id="openGmailBtn" class="mail-link">Send via Gmail Web</button>
+        <button type="button" id="openOutlookBtn" class="copy-btn">Send via Outlook Web</button>
+        <a
+          id="directMailLink"
+          class="copy-btn"
+          style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;"
+          href="mailto:admin@innovativeapp.world?subject=IAW%20Rail%20%2F%20Testnet%20Demo%20Inquiry"
+        >Open Default Mail App</a>
+        <button type="button" id="copyMailBtn" class="copy-btn">Copy Email + Message</button>
+      </div>
+
+      <div id="mailStatus" class="mono text-green" style="font-size: 12px; margin-top: 10px; min-height: 18px;"></div>
     </section>
 
     <footer>
