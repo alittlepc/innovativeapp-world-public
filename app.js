@@ -578,16 +578,21 @@
       return;
     }
 
+    const endpoint = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+
     ui.sendInquiryBtn.disabled = true;
     ui.sendInquiryBtn.textContent = "Sending...";
     ui.mailStatus.textContent = `Submitting inquiry to ${CONTACT_EMAIL}...`;
 
     try {
       const formData = new FormData(ui.inquiryForm);
-      const res = await fetch(ui.inquiryForm.action, {
+      const res = await fetch(endpoint, {
         method: "POST",
         body: formData,
-        headers: { Accept: "application/json" }
+        headers: { Accept: "application/json" },
+        signal: controller.signal
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && (data.success === undefined || data.success === true || data.success === "true")) {
@@ -595,13 +600,15 @@
         ui.inquiryForm.reset();
         syncFormMeta();
       } else {
-        ui.mailStatus.textContent = `Could not send automatically (${data.message || "endpoint check needed"}). Email ${CONTACT_EMAIL} directly or copy the address.`;
+        ui.mailStatus.textContent = `Could not send automatically (${data.message || "endpoint check needed"}). Email ${CONTACT_EMAIL} directly or tap Copy Email Address.`;
       }
-    } catch {
-      ui.mailStatus.textContent = `Network or endpoint error. Email ${CONTACT_EMAIL} directly or tap Copy Email Address.`;
+    } catch (err) {
+      const reason = err && err.name === "AbortError" ? "Request timed out after 8s" : "Request blocked or network error";
+      ui.mailStatus.textContent = `${reason}. Email ${CONTACT_EMAIL} directly or tap Copy Email Address.`;
     } finally {
+      clearTimeout(timer);
       ui.sendInquiryBtn.disabled = false;
-      ui.sendInquiryBtn.textContent = "Send Inquiry to alittlepc@gmail.com";
+      ui.sendInquiryBtn.textContent = `Send Inquiry to ${CONTACT_EMAIL}`;
     }
   });
 
