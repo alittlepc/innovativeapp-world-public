@@ -169,14 +169,13 @@
     kpiAnnualized: $("kpiAnnualized"),
     kpiNet: $("kpiNet"),
     kpiBlocked: $("kpiBlocked"),
-    directMailLink: $("directMailLink"),
-    toggleInquiryBtn: $("toggleInquiryBtn"),
-    inquiryPanel: $("inquiryPanel"),
     senderName: $("senderName"),
+    senderEmail: $("senderEmail"),
     senderTopic: $("senderTopic"),
     senderNotes: $("senderNotes"),
-    launchComposedMailBtn: $("launchComposedMailBtn"),
-    copyComposedMsgBtn: $("copyComposedMsgBtn"),
+    openGmailBtn: $("openGmailBtn"),
+    openOutlookBtn: $("openOutlookBtn"),
+    directMailLink: $("directMailLink"),
     copyMailBtn: $("copyMailBtn"),
     mailStatus: $("mailStatus"),
     presetBtns: Array.from(document.querySelectorAll(".preset-btn"))
@@ -433,6 +432,7 @@
     ui.certOutput.textContent = JSON.stringify(cert, null, 2);
 
     renderBatchTable();
+    updateMailLinks();
   }
 
   function applyPreset(key) {
@@ -451,23 +451,35 @@
     recalculateAll();
   }
 
-  function buildInquiryPayload() {
-    const who = (ui.senderName.value || "").trim();
-    const topic = (ui.senderTopic.value || "IAW Rail / Testnet Demo Inquiry").trim();
-    const notes = (ui.senderNotes.value || "").trim();
+  function getComposedEmail() {
+    const who = (ui.senderName && ui.senderName.value ? ui.senderName.value : "").trim();
+    const replyTo = (ui.senderEmail && ui.senderEmail.value ? ui.senderEmail.value : "").trim();
+    const topic = (ui.senderTopic && ui.senderTopic.value ? ui.senderTopic.value : "IAW Rail / Testnet Demo Inquiry").trim();
+    const notes = (ui.senderNotes && ui.senderNotes.value ? ui.senderNotes.value : "").trim();
     const certId = currentCert && currentCert.sha256Digest ? currentCert.sha256Digest.slice(0, 16) : "n/a";
+
     const subject = `${topic}${who ? ` — ${who}` : ""}`;
-    const bodyLines = [
+    const body = [
       "Hi Derek,",
       "",
       `I am reaching out regarding: ${topic}.`,
       who ? `From: ${who}` : "",
+      replyTo ? `Reply-To: ${replyTo}` : "",
       `Simulation Proof Ref: ${certId} (https://innovativeapp.world)`,
       notes ? `\nNotes:\n${notes}` : "",
       "",
       "Best regards,"
-    ].filter(Boolean);
-    return { subject, body: bodyLines.join("\n") };
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    return { subject, body };
+  }
+
+  function updateMailLinks() {
+    if (!ui.directMailLink) return;
+    const { subject, body } = getComposedEmail();
+    ui.directMailLink.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   async function copyToClipboard(text, statusMsg) {
@@ -513,6 +525,13 @@
       el.addEventListener("change", recalculateAll);
     }
   );
+
+  [ui.senderName, ui.senderEmail, ui.senderTopic, ui.senderNotes].forEach((el) => {
+    if (el) {
+      el.addEventListener("input", updateMailLinks);
+      el.addEventListener("change", updateMailLinks);
+    }
+  });
 
   ui.recalcBtn.addEventListener("click", recalculateAll);
 
@@ -569,30 +588,29 @@
     URL.revokeObjectURL(url);
   });
 
-  ui.directMailLink.addEventListener("click", () => {
-    ui.mailStatus.textContent = `Opening mail client for ${CONTACT_EMAIL}... (Use Quick Inquiry Composer if no mail app opens.)`;
+  ui.openGmailBtn.addEventListener("click", () => {
+    const { subject, body } = getComposedEmail();
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(gmailUrl, "_blank", "noopener,noreferrer");
+    ui.mailStatus.textContent = `Opened Gmail compose tab addressed to ${CONTACT_EMAIL}.`;
   });
 
-  ui.toggleInquiryBtn.addEventListener("click", () => {
-    const isOpen = ui.inquiryPanel.classList.toggle("open");
-    ui.toggleInquiryBtn.textContent = isOpen ? "Hide Inquiry Composer" : "Quick Inquiry Composer";
+  ui.openOutlookBtn.addEventListener("click", () => {
+    const { subject, body } = getComposedEmail();
+    const outlookUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(CONTACT_EMAIL)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(outlookUrl, "_blank", "noopener,noreferrer");
+    ui.mailStatus.textContent = `Opened Outlook Web compose tab addressed to ${CONTACT_EMAIL}.`;
+  });
+
+  ui.directMailLink.addEventListener("click", () => {
+    updateMailLinks();
+    ui.mailStatus.textContent = `Opening default mail client for ${CONTACT_EMAIL}...`;
   });
 
   ui.copyMailBtn.addEventListener("click", () => {
-    copyToClipboard(CONTACT_EMAIL, `Copied ${CONTACT_EMAIL} to clipboard.`);
-  });
-
-  ui.launchComposedMailBtn.addEventListener("click", () => {
-    const { subject, body } = buildInquiryPayload();
-    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
-    ui.mailStatus.textContent = `Launched mailto for ${CONTACT_EMAIL}. If webmail didn't open, tap "Copy Full Email + To: Address".`;
-  });
-
-  ui.copyComposedMsgBtn.addEventListener("click", () => {
-    const { subject, body } = buildInquiryPayload();
-    const full = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
-    copyToClipboard(full, `Copied To: ${CONTACT_EMAIL}, subject, and message.`);
+    const { subject, body } = getComposedEmail();
+    const fullText = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+    copyToClipboard(fullText, `Copied ${CONTACT_EMAIL}, subject, and pre-filled message.`);
   });
 
   recalculateAll();
