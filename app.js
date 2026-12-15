@@ -169,13 +169,14 @@
     kpiAnnualized: $("kpiAnnualized"),
     kpiNet: $("kpiNet"),
     kpiBlocked: $("kpiBlocked"),
+    inquiryForm: $("inquiryForm"),
+    formSubject: $("formSubject"),
+    formProof: $("formProof"),
     senderName: $("senderName"),
     senderEmail: $("senderEmail"),
     senderTopic: $("senderTopic"),
     senderNotes: $("senderNotes"),
-    openGmailBtn: $("openGmailBtn"),
-    openOutlookBtn: $("openOutlookBtn"),
-    directMailLink: $("directMailLink"),
+    sendInquiryBtn: $("sendInquiryBtn"),
     copyMailBtn: $("copyMailBtn"),
     mailStatus: $("mailStatus"),
     presetBtns: Array.from(document.querySelectorAll(".preset-btn"))
@@ -313,6 +314,18 @@
     ui.kpiBlocked.textContent = `Blocked volume: ${usd(totalBlocked)}`;
   }
 
+  function syncFormMeta() {
+    const certId = currentCert && currentCert.sha256Digest ? currentCert.sha256Digest : "pending";
+    const topic = ui.senderTopic ? ui.senderTopic.value : "IAW Rail / Testnet Demo Inquiry";
+    const name = ui.senderName ? ui.senderName.value.trim() : "";
+    if (ui.formSubject) {
+      ui.formSubject.value = `${topic}${name ? ` — ${name}` : ""}`;
+    }
+    if (ui.formProof) {
+      ui.formProof.value = certId;
+    }
+  }
+
   async function recalculateAll() {
     const amt = Math.max(0, Number(ui.amountPerTx.value) || 0);
     const cnt = Math.max(1, Math.floor(Number(ui.txCount.value) || 1));
@@ -432,7 +445,7 @@
     ui.certOutput.textContent = JSON.stringify(cert, null, 2);
 
     renderBatchTable();
-    updateMailLinks();
+    syncFormMeta();
   }
 
   function applyPreset(key) {
@@ -449,37 +462,6 @@
     ui.metaBox.value = p.metadata;
     batchRows = p.batch.map((r, i) => ({ ...r, id: `${r.id}-${i}-${Date.now()}` }));
     recalculateAll();
-  }
-
-  function getComposedEmail() {
-    const who = (ui.senderName && ui.senderName.value ? ui.senderName.value : "").trim();
-    const replyTo = (ui.senderEmail && ui.senderEmail.value ? ui.senderEmail.value : "").trim();
-    const topic = (ui.senderTopic && ui.senderTopic.value ? ui.senderTopic.value : "IAW Rail / Testnet Demo Inquiry").trim();
-    const notes = (ui.senderNotes && ui.senderNotes.value ? ui.senderNotes.value : "").trim();
-    const certId = currentCert && currentCert.sha256Digest ? currentCert.sha256Digest.slice(0, 16) : "n/a";
-
-    const subject = `${topic}${who ? ` — ${who}` : ""}`;
-    const body = [
-      "Hi Derek,",
-      "",
-      `I am reaching out regarding: ${topic}.`,
-      who ? `From: ${who}` : "",
-      replyTo ? `Reply-To: ${replyTo}` : "",
-      `Simulation Proof Ref: ${certId} (https://innovativeapp.world)`,
-      notes ? `\nNotes:\n${notes}` : "",
-      "",
-      "Best regards,"
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    return { subject, body };
-  }
-
-  function updateMailLinks() {
-    if (!ui.directMailLink) return;
-    const { subject, body } = getComposedEmail();
-    ui.directMailLink.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   async function copyToClipboard(text, statusMsg) {
@@ -526,10 +508,10 @@
     }
   );
 
-  [ui.senderName, ui.senderEmail, ui.senderTopic, ui.senderNotes].forEach((el) => {
+  [ui.senderName, ui.senderTopic].forEach((el) => {
     if (el) {
-      el.addEventListener("input", updateMailLinks);
-      el.addEventListener("change", updateMailLinks);
+      el.addEventListener("input", syncFormMeta);
+      el.addEventListener("change", syncFormMeta);
     }
   });
 
@@ -588,29 +570,43 @@
     URL.revokeObjectURL(url);
   });
 
-  ui.openGmailBtn.addEventListener("click", () => {
-    const { subject, body } = getComposedEmail();
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(gmailUrl, "_blank", "noopener,noreferrer");
-    ui.mailStatus.textContent = `Opened Gmail compose tab addressed to ${CONTACT_EMAIL}.`;
-  });
+  ui.inquiryForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    syncFormMeta();
+    if (!ui.inquiryForm.checkValidity()) {
+      ui.inquiryForm.reportValidity();
+      return;
+    }
 
-  ui.openOutlookBtn.addEventListener("click", () => {
-    const { subject, body } = getComposedEmail();
-    const outlookUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(CONTACT_EMAIL)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(outlookUrl, "_blank", "noopener,noreferrer");
-    ui.mailStatus.textContent = `Opened Outlook Web compose tab addressed to ${CONTACT_EMAIL}.`;
-  });
+    ui.sendInquiryBtn.disabled = true;
+    ui.sendInquiryBtn.textContent = "Sending...";
+    ui.mailStatus.textContent = `Submitting inquiry to ${CONTACT_EMAIL}...`;
 
-  ui.directMailLink.addEventListener("click", () => {
-    updateMailLinks();
-    ui.mailStatus.textContent = `Opening default mail client for ${CONTACT_EMAIL}...`;
+    try {
+      const formData = new FormData(ui.inquiryForm);
+      const res = await fetch(ui.inquiryForm.action, {
+        method: "POST",
+        body: formData,
+        headers: { Accept: "application/json" }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && (data.success === undefined || data.success === true || data.success === "true")) {
+        ui.mailStatus.textContent = `Sent to ${CONTACT_EMAIL}. Check ${CONTACT_EMAIL} (and spam once for initial activation) to confirm receipt.`;
+        ui.inquiryForm.reset();
+        syncFormMeta();
+      } else {
+        ui.mailStatus.textContent = `Could not send automatically (${data.message || "endpoint check needed"}). Email ${CONTACT_EMAIL} directly or copy the address.`;
+      }
+    } catch {
+      ui.mailStatus.textContent = `Network or endpoint error. Email ${CONTACT_EMAIL} directly or tap Copy Email Address.`;
+    } finally {
+      ui.sendInquiryBtn.disabled = false;
+      ui.sendInquiryBtn.textContent = "Send Inquiry to admin@innovativeapp.world";
+    }
   });
 
   ui.copyMailBtn.addEventListener("click", () => {
-    const { subject, body } = getComposedEmail();
-    const fullText = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
-    copyToClipboard(fullText, `Copied ${CONTACT_EMAIL}, subject, and pre-filled message.`);
+    copyToClipboard(CONTACT_EMAIL, `Copied ${CONTACT_EMAIL} to clipboard.`);
   });
 
   recalculateAll();
