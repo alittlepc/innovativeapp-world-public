@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InnovativeApp.world | Pre-Execution Conditioning & Settlement Sandbox</title>
+  <title>InnovativeApp.world | IAW Rail Simulated Conditioning & Fee Calculator</title>
   <style>
     :root {
-      --bg-main: #0b1120;
-      --bg-card: #111827;
-      --bg-elevated: #1e293b;
-      --bg-input: #0f172a;
-      --border: #283548;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --pass: #10b981;
-      --pass-bg: rgba(16, 185, 129, 0.12);
-      --fail: #ef4444;
-      --fail-bg: rgba(239, 68, 68, 0.14);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.14);
+      --bg: #070d19;
+      --surface: #0f172a;
+      --card: #131f35;
+      --card-2: #192844;
+      --input: #080f1e;
+      --border: #263859;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
     }
 
     * {
@@ -29,10 +30,10 @@
 
     body {
       margin: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
       overflow-x: hidden;
     }
 
@@ -40,193 +41,243 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    .container {
-      max-width: 1360px;
+    .wrap {
+      max-width: 1420px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
+      padding: 18px 16px 60px;
     }
 
-    .top-banner {
+    .banner {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 10px;
       padding: 10px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 12px;
-      letter-spacing: 0.04em;
     }
 
-    .sim-pill {
+    .banner-left {
+      color: var(--cyan);
       font-weight: 700;
-      color: var(--accent);
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
-    .custody-badge {
-      background: var(--pass-bg);
-      color: var(--pass);
+    .banner-right {
+      background: var(--green-bg);
+      color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
       font-weight: 600;
-      font-size: 12px;
     }
 
-    header.hero {
-      background: linear-gradient(145deg, #111827 0%, #0f172a 100%);
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #13223d 100%);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
     }
 
-    .brand-row {
+    .brand-bar {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .brand-row img {
-      width: 40px;
-      height: 40px;
+    .brand-bar img {
+      width: 42px;
+      height: 42px;
       border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--border);
     }
 
-    .brand-kicker {
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
     h1 {
-      margin: 0 0 8px;
-      font-size: clamp(24px, 3.2vw, 36px);
-      line-height: 1.18;
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.15;
       letter-spacing: -0.02em;
     }
 
-    .hero-sub {
+    .hero p {
       margin: 0;
-      color: var(--text-muted);
-      max-width: 860px;
-      font-size: 15px;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 920px;
     }
 
-    .presets-bar {
-      background: var(--bg-card);
+    /* Live KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 18px;
     }
 
-    .presets-label {
-      font-size: 12px;
+    .kpi-label {
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .presets-grid {
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+
+    /* Presets */
+    .presets {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .presets-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .presets-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }
 
-    @media (max-width: 1024px) {
-      .presets-grid {
+    @media (max-width: 960px) {
+      .presets-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 560px) {
-      .presets-grid {
+    @media (max-width: 540px) {
+      .presets-row {
         grid-template-columns: 1fr;
       }
     }
 
     .preset-btn {
-      text-align: left;
-      background: var(--bg-input);
+      background: var(--input);
       border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 10px;
-      padding: 12px;
-      color: var(--text-main);
+      padding: 11px 12px;
+      text-align: left;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .preset-btn:hover {
-      border-color: var(--accent);
-      background: var(--bg-elevated);
-    }
-
+    .preset-btn:hover,
     .preset-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
     }
 
-    .preset-title {
-      font-weight: 700;
+    .preset-btn strong {
+      display: block;
       font-size: 13px;
-      margin-bottom: 3px;
-      display: block;
+      margin-bottom: 2px;
     }
 
-    .preset-desc {
-      font-size: 12px;
-      color: var(--text-muted);
+    .preset-btn span {
       display: block;
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .workspace {
+    /* Main 3-Column Calculator Grid */
+    .calc-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: 1.05fr 1fr 1.15fr;
       gap: 16px;
       align-items: start;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    @media (max-width: 1100px) {
-      .workspace {
+    @media (max-width: 1160px) {
+      .calc-grid {
         grid-template-columns: 1fr;
       }
     }
 
     .panel {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       min-width: 0;
     }
 
     .panel h2 {
       margin: 0 0 4px;
-      font-size: 17px;
+      font-size: 16px;
     }
 
-    .panel-sub {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: var(--text-muted);
+    .panel-desc {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
     }
 
     label {
@@ -234,257 +285,301 @@
       font-size: 12px;
       font-weight: 600;
       color: #cbd5e1;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     select,
     input[type="number"],
+    input[type="text"],
     textarea {
       width: 100%;
-      background: var(--bg-input);
+      background: var(--input);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      color: var(--text-main);
-      padding: 9px 11px;
+      padding: 8px 10px;
       font-size: 13px;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent);
-      margin-top: 6px;
+      accent-color: var(--cyan);
+      margin-top: 5px;
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 78px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
     }
 
-    .byte-meter {
+    .meter-bar {
+      width: 100%;
+      height: 7px;
+      background: #050912;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .meter-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 12px;
+      font-size: 11px;
+      margin-top: 4px;
     }
 
-    .byte-ok {
-      color: var(--pass);
-      font-weight: 600;
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    .byte-over {
-      color: var(--fail);
-      font-weight: 700;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--accent-dark);
-      color: #ffffff;
-      border: none;
-      border-radius: 9px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 700;
+    button {
+      font-family: inherit;
       cursor: pointer;
     }
 
-    .btn-primary:hover {
+    .btn-calc {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-calc:hover {
       background: #0369a1;
     }
 
-    .gate-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .btn-add {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
-    .gate-card {
-      background: var(--bg-input);
+    .btn-add:hover {
+      border-color: var(--cyan);
+    }
+
+    /* Comparison & Gates */
+    .comp-box {
+      background: var(--input);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
+      margin-bottom: 14px;
     }
 
-    .gate-header {
+    .comp-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--cyan);
+    }
+
+    .comp-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #1c2b47;
+    }
+
+    .comp-row:last-child {
+      border-bottom: none;
+    }
+
+    .gates {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 4px;
     }
 
-    .gate-name {
-      font-weight: 700;
-      font-size: 13px;
+    .gate {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
     }
 
-    .status-tag {
-      font-size: 11px;
+    .gate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .gate-title {
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 8px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
       border-radius: 999px;
       text-transform: uppercase;
-      white-space: nowrap;
     }
 
-    .tag-pass {
-      background: var(--pass-bg);
-      color: var(--pass);
+    .b-pass {
+      background: var(--green-bg);
+      color: var(--green);
     }
 
-    .tag-fail {
-      background: var(--fail-bg);
-      color: var(--fail);
+    .b-fail {
+      background: var(--red-bg);
+      color: var(--red);
     }
 
-    .gate-detail {
+    .gate-msg {
       margin: 0;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .verdict-box {
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      border: 1px solid transparent;
+    /* Tranche Calculator Table */
+    .tranche-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
 
-    .verdict-cleared {
-      background: var(--pass-bg);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: #a7f3d0;
+    .tranche-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .verdict-rejected {
-      background: var(--fail-bg);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fecaca;
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
     }
 
-    .verdict-title {
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.02em;
-    }
-
-    .econ-table {
+    table.tranches {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      margin-bottom: 14px;
+      min-width: 720px;
     }
 
-    .econ-table td {
-      padding: 7px 4px;
+    table.tranches th,
+    table.tranches td {
+      padding: 8px 8px;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      text-align: left;
     }
 
-    .econ-table td:last-child {
-      text-align: right;
-      font-weight: 600;
-      word-break: break-word;
+    table.tranches th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .proof-box {
-      background: var(--bg-input);
+    .btn-sm {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--cyan);
+    }
+
+    .btn-del:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Right Output Panel */
+    .verdict {
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .v-ok {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    .v-no {
+      background: var(--red-bg);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .cert-box {
+      background: var(--input);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
       font-size: 11px;
-      max-height: 155px;
+      max-height: 170px;
       overflow: auto;
-      margin-bottom: 12px;
       white-space: pre-wrap;
       word-break: break-word;
+      margin-bottom: 10px;
     }
 
-    .btn-secondary {
-      width: 100%;
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
-    }
-
-    .drawer {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-
-    .drawer-toggle {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .drawer-body {
-      display: none;
-      padding: 0 18px 18px;
-      font-size: 13px;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-    }
-
-    .drawer-body.open {
-      display: block;
-      padding-top: 14px;
-    }
-
-    .contact-card {
-      background: linear-gradient(145deg, #111827 0%, #172033 100%);
+    .contact-box {
+      background: linear-gradient(135deg, #0f172a 0%, #172540 100%);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
     }
 
-    .contact-card h2 {
+    .contact-box h2 {
       margin: 0 0 6px;
-      font-size: 18px;
+      font-size: 17px;
     }
 
-    .contact-card p {
-      margin: 0 0 14px;
+    .contact-box p {
+      margin: 0 0 12px;
+      font-size: 13px;
       color: #cbd5e1;
-      font-size: 14px;
     }
 
-    .contact-actions {
+    .contact-btns {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
     }
 
-    .btn-mail {
-      display: inline-block;
-      background: var(--pass);
-      color: #052e16;
+    .mail-link {
+      background: var(--green);
+      color: #042f1e;
       text-decoration: none;
       font-weight: 700;
       font-size: 13px;
@@ -492,61 +587,299 @@
       border-radius: 8px;
     }
 
-    .btn-copy {
-      background: var(--bg-elevated);
-      color: var(--text-main);
+    .copy-btn {
+      background: var(--card-2);
+      color: var(--text);
       border: 1px solid var(--border);
       font-weight: 600;
       font-size: 13px;
       padding: 9px 14px;
       border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .toast {
-      font-size: 12px;
-      color: var(--pass);
-      font-weight: 600;
-      min-height: 18px;
     }
 
     footer {
       text-align: center;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: 12px;
-      padding-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-banner">
-      <span class="sim-pill">Simulation Demo Only — Non-Custodial Pre-Execution Conditioning Sandbox</span>
-      <span class="custody-badge">Custody Status: 0% — Originator Retains 100% Key &amp; Asset Control</span>
+  <div class="wrap">
+    <div class="banner">
+      <span class="banner-left">Simulation Demo Only — Non-Custodial Pre-Execution Conditioning &amp; Fee Calculator</span>
+      <span class="banner-right">0% Custody • Originator Retains 100% Keys &amp; Assets</span>
     </div>
 
     <header class="hero">
-      <div class="brand-row">
+      <div class="brand-bar">
         <img src="LOGOIAW.jpg" alt="Innovative App World Logo" onerror="this.style.display='none'" />
         <div>
-          <div class="brand-kicker">Innovative App World LLC • IAW Rail &amp; ITL™ Architecture</div>
-          <div class="mono" style="font-size: 12px; color: var(--text-muted);">https://innovativeapp.world</div>
+          <div class="mono" style="font-size: 12px; color: var(--cyan); font-weight: 700;">INNOVATIVE APP WORLD LLC • IAW RAIL / ITL™</div>
+          <div class="mono" style="font-size: 11px; color: var(--muted);">https://innovativeapp.world</div>
         </div>
       </div>
-      <h1>Deterministic Pre-Execution Conditioning &amp; Audit Rail for Institutional Assets</h1>
-      <p class="hero-sub">
-        Evaluate compliance gates, deterministic fee/routing logic, XLS-89 metadata byte limits (&le; 1,024 B),
-        and tamper-evident sequencing certificates before settlement—without custody of funds or private keys.
+      <h1>Simulated Conditioning, Routing &amp; Settlement Calculator</h1>
+      <p>
+        Model real-time settlement economics, batch transfer volumes, RLUSD (0.00% fee) vs. Standard Rail (0.33% fee)
+        cost savings, XLS-89 metadata byte ceilings (&le; 1,024 B), and deterministic pre-execution pass/fail outcomes.
       </p>
     </header>
 
-    <section class="presets-bar" aria-label="Institutional Scenario Presets">
-      <div class="presets-label">One-Click Institutional Scenario Presets</div>
-      <div class="presets-grid">
+    <!-- Top Live Summary KPIs -->
+    <section class="kpi-grid" aria-label="Live Calculator Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Batch Gross Volume</div>
+        <div id="kpiGross" class="kpi-val mono text-cyan">$0.00</div>
+        <div id="kpiBatchCount" class="kpi-sub mono">0 tranche(s) • 0 total tx</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Simulated Rail Fees (0.33% / 0.00%)</div>
+        <div id="kpiFees" class="kpi-val mono text-amber">$0.00</div>
+        <div id="kpiEffRate" class="kpi-sub mono">Router: raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RLUSD vs. 0.33% Rail Savings</div>
+        <div id="kpiSavings" class="kpi-val mono text-green">$0.00</div>
+        <div id="kpiAnnualized" class="kpi-sub mono">12x run-rate projection shown below</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cleared Net Settlement</div>
+        <div id="kpiNet" class="kpi-val mono">$0.00</div>
+        <div id="kpiBlocked" class="kpi-sub mono">Blocked volume: $0.00</div>
+      </div>
+    </section>
+
+    <!-- Presets -->
+    <section class="presets" aria-label="Scenario Presets">
+      <div class="presets-title">Load Institutional Scenario Preset</div>
+      <div class="presets-row">
         <button type="button" class="preset-btn active" data-preset="treasury">
-          <span class="preset-title">1. Treasury &amp; Liquidity Sweep</span>
-          <span class="preset-desc">$2.50M • RLUSD (0.00% Fee) • US Institutional</span>
+          <strong>1. Corporate Treasury Sweep</strong>
+          <span>$2.50M x 12 tx • RLUSD (0.00% Fee) • Cleared</span>
         </button>
         <button type="button" class="preset-btn" data-preset="tbill">
-          <span class="preset-title">2. Tokenized T-Bill Collateral</span>
-          <span class="preset-desc">$5.00M • Standard RWA (0.3
+          <strong>2. Tokenized T-Bill Pledge</strong>
+          <span>$5.00M x 4 tx • Standard RWA (0.33% Fee)</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="mixed">
+          <strong>3. Blended Institutional Batch</strong>
+          <span>Mixed RLUSD + RWA tranches + 12x annual run-rate</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="failclosed">
+          <strong>4. Fail-Closed Violation Test</strong>
+          <span>Unverified / Restricted / &gt;1,024 B payload</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3-Column Calculator -->
+    <main class="calc-grid">
+      <!-- Col 1: Calculator Inputs -->
+      <section class="panel" aria-label="Calculator Inputs">
+        <h2>1. Tranche &amp; Rule Inputs</h2>
+        <p class="panel-desc">Adjust any value to recalculate fees, byte limits, and gate outcomes live.</p>
+
+        <div class="field">
+          <label for="labelInput">Tranche / Workflow Label</label>
+          <input id="labelInput" type="text" value="Q4 Treasury Liquidity Sweep" />
+        </div>
+
+        <div class="field">
+          <label for="assetSelect">Settlement Asset Rail</label>
+          <select id="assetSelect">
+            <option value="RLUSD">RLUSD Settlement Path (0.00% Fee)</option>
+            <option value="RWA">Standard / Tokenized Asset Path (0.33% Fee)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="amountPerTx">Amount per Transfer (USD)</label>
+            <input id="amountPerTx" type="number" min="1" step="1000" value="2500000" />
+          </div>
+          <div class="field">
+            <label for="txCount">Transfer Count (Tx)</label>
+            <input id="txCount" type="number" min="1" max="100000" step="1" value="12" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="amountSlider">Quick Notional Slider (Per Transfer: <span id="sliderReadout" class="mono text-cyan">$2,500,000</span>)</label>
+          <input id="amountSlider" type="range" min="10000" max="10000000" step="10000" value="2500000" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="partyTier">Counterparty Tier</label>
+            <select id="partyTier">
+              <option value="INSTITUTIONAL">Institutional Verified</option>
+              <option value="ACCREDITED">Accredited / Qualified</option>
+              <option value="UNVERIFIED">Unverified (Fail Gate 1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jurSelect">Jurisdiction</label>
+            <select id="jurSelect">
+              <option value="US">United States (US)</option>
+              <option value="EU">European Union (EU)</option>
+              <option value="RESTRICTED">Restricted (Fail Gate 1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="metaBox">XLS-89 Metadata Payload (1,024 UTF-8 Byte Limit)</label>
+          <textarea id="metaBox">{"rail":"IAW-ITL","type":"treasury-sweep","custody":"zero","audit":"sha256"}</textarea>
+          <div class="meter-bar">
+            <div id="byteFill" class="meter-fill"></div>
+          </div>
+          <div class="meter-meta">
+            <span id="byteCounter" class="mono text-green">0 / 1,024 B (0.0%)</span>
+            <span id="byteFlag" class="text-green">GATE 2: PASS</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="addTrancheBtn" class="btn-add">+ Add to Batch Table</button>
+          <button type="button" id="recalcBtn" class="btn-calc">Recalculate &amp; Hash</button>
+        </div>
+      </section>
+
+      <!-- Col 2: Real-Time Math Breakdown & 4 Gates -->
+      <section class="panel" aria-label="Fee Comparison and Gate Evaluation">
+        <h2>2. Live Fee Math &amp; 4-Gate Check</h2>
+        <p class="panel-desc">Exact single-tranche &amp; annualized math plus pre-execution gate status.</p>
+
+        <div class="comp-box">
+          <div class="comp-title">Active Tranche Calculation</div>
+          <div class="comp-row">
+            <span>Tranche Gross Volume</span>
+            <strong id="calcGross" class="mono">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>Fee if Standard 0.33% Rail</span>
+            <strong id="calcStdFee" class="mono text-amber">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>Fee if RLUSD 0.00% Rail</span>
+            <strong id="calcRlusdFee" class="mono text-green">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>Active Tranche Fee Charged</span>
+            <strong id="calcActiveFee" class="mono">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>Active Tranche Net Settlement</span>
+            <strong id="calcActiveNet" class="mono text-cyan">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>12x Projected Annual Gross</span>
+            <strong id="calcAnnualGross" class="mono">$0.00</strong>
+          </div>
+          <div class="comp-row">
+            <span>12x Projected Annual Fee Savings (RLUSD vs 0.33%)</span>
+            <strong id="calcAnnualSavings" class="mono text-green">$0.00</strong>
+          </div>
+        </div>
+
+        <div id="gatesBox" class="gates"></div>
+      </section>
+
+      <!-- Col 3: Verdict, SHA-256 Certificate & Export -->
+      <section class="panel" aria-label="Execution Verdict and Audit Certificate">
+        <h2>3. Conditioning Verdict &amp; Proof</h2>
+        <p class="panel-desc">Deterministic settlement decision, router target, and SHA-256 audit artifact.</p>
+
+        <div id="verdictCard" class="verdict v-ok">
+          <div id="verdictHead" class="mono" style="font-weight: 800; font-size: 13px;">CLEARED — PRE-EXECUTION PASS</div>
+          <div id="verdictSub" style="font-size: 12px; margin-top: 2px;">All policy and byte-ceiling checks satisfied.</div>
+        </div>
+
+        <div class="comp-box">
+          <div class="comp-title">Settlement &amp; Routing Summary</div>
+          <div class="comp-row">
+            <span>Custody Model</span>
+            <strong class="mono text-green">0% (Non-Custodial)</strong>
+          </div>
+          <div class="comp-row">
+            <span>Standard Fee Destination</span>
+            <strong class="mono" style="font-size: 11px;">raMQedfvpoGgi1bGjpYc94ka5NH4UA3H7c</strong>
+          </div>
+          <div class="comp-row">
+            <span>SHA-256 Proof Digest</span>
+            <strong id="shaDisplay" class="mono text-cyan" style="font-size: 11px;">computing...</strong>
+          </div>
+        </div>
+
+        <label for="certOutput">ITL™ Simulated Audit Record (JSON)</label>
+        <div id="certOutput" class="cert-box mono"></div>
+
+        <div class="btn-row">
+          <button type="button" id="copyJsonBtn" class="btn-add">Copy JSON Proof</button>
+          <button type="button" id="exportJsonBtn" class="btn-calc">Download .JSON</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Multi-Tranche Batch Ledger Table -->
+    <section class="tranche-panel" aria-label="Multi-Tranche Batch Calculator">
+      <div class="tranche-head">
+        <div>
+          <h2 style="margin: 0 0 2px; font-size: 16px;">Multi-Tranche Batch Calculator</h2>
+          <div style="font-size: 12px; color: var(--muted);">
+            Combine multiple settlement tranches to see aggregate volume, total fees, RLUSD savings, and blocked items.
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="loadSampleBatchBtn" class="btn-sm">Load 3-Tranche Sample</button>
+          <button type="button" id="clearBatchBtn" class="btn-sm btn-del">Clear Batch</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tranches">
+          <thead>
+            <tr>
+              <th>Tranche</th>
+              <th>Asset Rail</th>
+              <th>Tx Count</th>
+              <th>Per-Tx USD</th>
+              <th>Gross USD</th>
+              <th>Fee USD</th>
+              <th>Net USD</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="trancheBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Required Contact Callout -->
+    <section class="contact-box" aria-label="Contact Derek Little">
+      <h2>Request a Live Testnet Walkthrough or Institutional Architecture Briefing</h2>
+      <p>
+        Interested in evaluating the IAW Rail / ITL™ pre-execution conditioning workflow for tokenized assets,
+        collateral, or treasury operations? Contact <strong>Derek Little</strong> at
+        <strong class="mono">admin@innovativeapp.world</strong> for more information or to schedule a live Testnet demo.
+      </p>
+      <div class="contact-btns">
+        <a
+          class="mail-link"
+          href="mailto:admin@innovativeapp.world?subject=IAW%20Rail%20%2F%20Testnet%20Demo%20Inquiry"
+        >Email Derek Little (admin@innovativeapp.world)</a>
+        <button type="button" id="copyMailBtn" class="copy-btn">Copy admin@innovativeapp.world</button>
+        <span id="mailStatus" class="mono text-green" style="font-size: 12px;"></span>
+      </div>
+    </section>
+
+    <footer>
+      &copy; 2026 Innovative App World LLC. All rights reserved. | Non-Custodial Conditioning &amp; Sequencing Calculator | Simulation Environment Only.
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
